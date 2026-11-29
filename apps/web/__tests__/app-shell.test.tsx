@@ -223,7 +223,7 @@ describe("App shell", () => {
     delete (globalThis as { fetch?: typeof fetch }).fetch;
   });
 
-  it("renders icon rail, enabled inbox nav, disabled future nav, and settings content", async () => {
+  it("renders the labelled sidebar, owner nav links, and settings content", async () => {
     render(
       <AppLayout>
         <SettingsPage />
@@ -231,15 +231,20 @@ describe("App shell", () => {
     );
 
     const nav = screen.getByLabelText("Primary");
-    expect(nav).toHaveClass("w-14");
+    expect(nav).toHaveClass("w-60");
 
-    expect(screen.getByRole("link", { name: "Inbox" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Inbox" })).toHaveAttribute(
       "href",
       "/app/inbox"
     );
-    expect(screen.getAllByRole("link", { name: "Settings" })[0]).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Inbox" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "LINE channels" })).toHaveAttribute(
       "href",
-      "/app/settings"
+      "/app/settings?tab=channels"
+    );
+    expect(within(nav).getByRole("link", { name: "Broadcast" })).toHaveAttribute(
+      "href",
+      "/app/broadcast"
     );
 
     const customersButton = within(nav).queryByRole("button", { name: "Customers" });

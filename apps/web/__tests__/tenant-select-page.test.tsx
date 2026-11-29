@@ -93,6 +93,6 @@ describe("TenantSelectPage", () => {
     expect(window.localStorage.getItem("omnichat.accessToken")).toBeNull();
     expect(window.localStorage.getItem("omnichat.refreshToken")).toBeNull();
     expect(window.localStorage.getItem("omnichat.user")).toBeNull();
-    expect(pushMock).toHaveBeenCalledWith("/app/inbox");
+    expect(pushMock).toHaveBeenCalledWith("/app");
   });
 });
