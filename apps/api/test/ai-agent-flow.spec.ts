@@ -716,7 +716,8 @@ describe("Stage 11 AI agent flow (in-memory e2e)", () => {
       const a = seedTenant(world.prisma, "a");
       expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "replied" });
       const lastCall = (world.llm.generateWithTools as jest.Mock).mock.calls[3][0];
-      expect(lastCall.tools).toEqual([]);
+      expect(lastCall.toolChoice).toBe("none");
+      expect(lastCall.tools.length).toBeGreaterThan(0);
       expect(lastCall.previousRounds).toHaveLength(3);
     });
   });
