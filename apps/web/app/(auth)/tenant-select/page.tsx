@@ -95,7 +95,7 @@ export default function TenantSelectPage() {
         tenantId: nextSession.user.tenantId,
         workspaceId: nextSession.user.workspaceId
       });
-      router.push("/app/inbox");
+      router.push("/app");
     } catch (switchError) {
       setError(switchError instanceof Error ? switchError.message : "Could not switch tenant.");
       setSelectedWorkspaceId(null);

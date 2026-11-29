@@ -5,20 +5,22 @@
 @tailwind utilities;
 
 :root {
+  /* Warm graphite ramp + ink green accent (docs/roadmap/ai-first-redesign-plan.md §2.1) */
+  --surface: #FAFAF9;
   --background: #FFFFFF;
-  --foreground: #16182B;
+  --foreground: #1C1B19;
   --card: #FFFFFF;
-  --card-border: #DEDDE6;
-  --secondary: #F6F5FA;
-  --muted-foreground: #767A8C;
-  --muted-foreground-light: #9A9DB0;
-  --primary: #4636D7;
-  --primary-hover: #382BB5;
-  --primary-soft: #ECEBFF;
-  --success: #1F9D72;
-  --success-soft: #E8F6EF;
-  --warning: #D97706;
-  --danger: #DC4444;
+  --card-border: #E7E5E1;
+  --secondary: #F4F4F2;
+  --muted-foreground: #6B6661;
+  --muted-foreground-light: #8A857F;
+  --primary: #0F6B4F;
+  --primary-hover: #0B5640;
+  --primary-soft: #E7F1EC;
+  --success: #2F7D4F;
+  --success-soft: #E9F3EC;
+  --warning: #B7791F;
+  --danger: #B4372F;
 }
 
 * {
@@ -33,7 +35,7 @@ body {
 
 body {
   margin: 0;
-  background: #F7F7FA;
+  background: var(--surface);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;

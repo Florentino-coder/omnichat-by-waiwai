@@ -57,7 +57,7 @@ describe("AppLayout", () => {
     );
 
     const nav = screen.getByLabelText("Primary");
-    expect(nav.querySelectorAll(".animate-pulse")).toHaveLength(5);
+    expect(nav.querySelectorAll("[data-nav-skeleton]")).toHaveLength(5);
     expect(screen.queryByRole("link", { name: "กล่องข้อความ" })).not.toBeInTheDocument();
   });
 });

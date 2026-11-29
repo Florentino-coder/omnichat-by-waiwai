@@ -10,6 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        surface: "var(--surface)",
         background: "var(--background)",
         foreground: "var(--foreground)",
         card: "var(--card)",

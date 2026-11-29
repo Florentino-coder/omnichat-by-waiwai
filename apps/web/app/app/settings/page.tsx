@@ -1,10 +1,9 @@
 "use client";
 
-import { Children, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card } from "@omnichat/ui";
 import Link from "next/link";
-import { MessageSquareQuote, Sparkles, Users, MessageSquareCode, User as UserIcon, BookOpen, GitBranch, Plug, Workflow, ScrollText } from "lucide-react";
 import { LineChannelForm } from "./line-channel-form";
 import { QuickReplyManager } from "./quick-reply-manager";
 import { KnowledgeSettingsPanel } from "./knowledge-settings-panel";
@@ -17,47 +16,72 @@ import { AiCurationManager } from "./ai-curation-manager";
 import { useLanguage } from "../../lib/language-context";
 import { getMessages } from "../../lib/i18n";
 import {
+  canAccessSettingsTab,
+  isOwnerOrAdmin,
   resolveSettingsTab,
   type SettingsTab
 } from "../../lib/settings-rbac";
 import { useAuthSession } from "../../lib/use-auth-session";
 
-type SettingsTabId = SettingsTab;
-
-function tabButtonClass(active: boolean): string {
-  return `flex items-center justify-center gap-2 rounded-lg py-2.5 px-4 text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
-    active
-      ? "bg-[#4636D7] text-white shadow-md shadow-[#4636D7]/20"
-      : "text-[#767A8C] hover:bg-[#F6F5FA] hover:text-[#16182B]"
-  }`;
-}
-
-function SettingsTabGroup({
-  label,
-  accent,
-  children
-}: {
+type SettingsSectionLink = {
+  tab: SettingsTab | "team" | "audit-logs";
   label: string;
-  accent?: boolean;
-  children: ReactNode;
-}) {
-  const items = Children.toArray(children);
-  if (items.length === 0) {
-    return null;
-  }
+  href: string;
+};
 
-  return (
-    <div className="space-y-2">
-      <p
-        className={`px-1 text-[11px] font-bold uppercase tracking-wider ${
-          accent ? "text-[#4636D7]" : "text-[#767A8C]"
-        }`}
-      >
-        {label}
-      </p>
-      <div className="flex flex-wrap gap-1.5">{items}</div>
-    </div>
-  );
+/** Tabs that share a section with `tab`, so the page can offer its siblings. */
+function sectionLinksFor(
+  tab: SettingsTab,
+  role: string | null,
+  t: ReturnType<typeof getMessages>
+): { title: string; links: SettingsSectionLink[] } {
+  const manager = isOwnerOrAdmin(role);
+  const tabLink = (id: SettingsTab, label: string): SettingsSectionLink => ({
+    tab: id,
+    label,
+    href: `/app/settings?tab=${id}`
+  });
+
+  const sections: { title: string; links: SettingsSectionLink[] }[] = [
+    {
+      title: t.settingsGroupChannel,
+      links: [
+        ...(manager ? [tabLink("channels", t.lineOaTab)] : []),
+        ...(canAccessSettingsTab("replies", role) ? [tabLink("replies", t.quickReplyTab)] : []),
+        ...(manager
+          ? [
+              { tab: "team" as const, label: t.teamTab, href: "/app/settings/team" },
+              { tab: "audit-logs" as const, label: t.auditLogsTab, href: "/app/settings/audit-logs" }
+            ]
+          : [])
+      ]
+    },
+    {
+      title: t.settingsGroupAi,
+      links: [
+        ...(canAccessSettingsTab("knowledge", role) ? [tabLink("knowledge", t.knowledgeTab)] : []),
+        ...(canAccessSettingsTab("scenarios", role) ? [tabLink("scenarios", t.scenariosTab)] : []),
+        ...(canAccessSettingsTab("ai", role) ? [tabLink("ai", t.aiAssistantTab)] : []),
+        ...(canAccessSettingsTab("ai-curation", role) ? [tabLink("ai-curation", t.aiCurationTab)] : [])
+      ]
+    },
+    {
+      title: t.settingsGroupWorkflow,
+      links: [
+        ...(canAccessSettingsTab("automation", role) ? [tabLink("automation", t.automationTab)] : []),
+        ...(canAccessSettingsTab("integrations", role) ? [tabLink("integrations", t.integrationsTab)] : [])
+      ]
+    },
+    {
+      title: t.settingsGroupAccount,
+      links: role ? [tabLink("profile", t.profileTab)] : []
+    }
+  ];
+
+  return sections.find((section) => section.links.some((link) => link.tab === tab)) ?? {
+    title: t.settingsTitle,
+    links: []
+  };
 }
 
 function SettingsContent() {
@@ -65,7 +89,7 @@ function SettingsContent() {
   const t = getMessages(locale);
   const { user, isLoading: isAuthLoading } = useAuthSession();
   const role = user?.role ?? null;
-  const [activeTab, setActiveTab] = useState<SettingsTabId>("profile");
+  const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -75,160 +99,50 @@ function SettingsContent() {
     setActiveTab(resolveSettingsTab(searchParams.get("tab"), role));
   }, [searchParams, role, isAuthLoading]);
 
+  const section = sectionLinksFor(activeTab, role, t);
+
   return (
-    <div className="h-full overflow-y-auto bg-[#F7F7FA] p-4 sm:p-6 md:p-8">
+    <div className="h-full overflow-y-auto bg-surface p-4 sm:p-6 md:p-8">
       <section aria-labelledby="settings-heading" className="mx-auto max-w-5xl space-y-6">
-        {/* Header */}
-        <div className="flex flex-col gap-1.5 border-b border-[#DEDDE6]/60 pb-5">
-          <div className="flex items-center gap-3">
-            <h1 id="settings-heading" className="font-heading text-3xl font-semibold tracking-tight text-[#16182B]">
-              {t.settingsTitle}
-            </h1>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ECEBFF] px-3 py-1 text-xs font-semibold text-[#4636D7]">
-              <Sparkles size={12} />
-              Premium SaaS
-            </div>
-          </div>
-          <p className="text-sm text-[#767A8C]">
-            {t.settingsSubtitle}
-          </p>
+        <div className="flex flex-col gap-1 border-b border-border pb-4">
+          <p className="text-xs text-muted-foreground">{section.title}</p>
+          <h1 id="settings-heading" className="font-heading text-2xl font-medium text-foreground">
+            {t.settingsTitle}
+          </h1>
+          <p className="text-sm text-muted-foreground">{t.settingsSubtitle}</p>
         </div>
 
-        {/* Tab Switcher — grouped by purpose */}
-        <div className="space-y-4 rounded-xl border border-[#DEDDE6] bg-white p-3 shadow-sm sm:p-4">
-          <SettingsTabGroup label={t.settingsGroupChannel}>
-            {(role === "OWNER" || role === "ADMIN") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("channels")}
-                className={tabButtonClass(activeTab === "channels")}
-              >
-                <MessageSquareCode size={16} />
-                {t.lineOaTab}
-              </button>
-            )}
-            {(role === "OWNER" || role === "ADMIN" || role === "AGENT") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("replies")}
-                className={tabButtonClass(activeTab === "replies")}
-              >
-                <MessageSquareQuote size={16} />
-                {t.quickReplyTab}
-              </button>
-            )}
-            {(role === "OWNER" || role === "ADMIN") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("team")}
-                className={tabButtonClass(activeTab === "team")}
-              >
-                <Users size={16} />
-                {t.teamTab}
-              </button>
-            )}
-            {(role === "OWNER" || role === "ADMIN") && (
-              <Link href="/app/settings/audit-logs" className={tabButtonClass(false)}>
-                <ScrollText size={16} />
-                {t.auditLogsTab}
-              </Link>
-            )}
-          </SettingsTabGroup>
+        {section.links.length > 1 && (
+          <nav aria-label={section.title} className="flex flex-wrap gap-1">
+            {section.links.map((link) => {
+              const active = link.tab === activeTab;
+              return (
+                <Link
+                  key={link.tab}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-8 items-center rounded-md px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                    active
+                      ? "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--card-border)]"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
-          <div className="border-t border-[#DEDDE6]/80" />
-
-          <SettingsTabGroup label={t.settingsGroupAi} accent>
-            {(role === "OWNER" || role === "ADMIN" || role === "AGENT" || role === "QC") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("knowledge")}
-                className={tabButtonClass(activeTab === "knowledge")}
-              >
-                <BookOpen size={16} />
-                {t.knowledgeTab}
-              </button>
-            )}
-            {(role === "OWNER" || role === "ADMIN" || role === "AGENT" || role === "QC" || role === "VIEWER") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("scenarios")}
-                className={tabButtonClass(activeTab === "scenarios")}
-              >
-                <GitBranch size={16} />
-                {t.scenariosTab}
-              </button>
-            )}
-            {(role === "OWNER" || role === "ADMIN") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("ai")}
-                className={tabButtonClass(activeTab === "ai")}
-              >
-                <Sparkles size={16} />
-                {t.aiAssistantTab}
-              </button>
-            )}
-            {(role === "OWNER" || role === "ADMIN" || role === "QC") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("ai-curation")}
-                className={tabButtonClass(activeTab === "ai-curation")}
-              >
-                <Sparkles size={16} />
-                {t.aiCurationTab}
-              </button>
-            )}
-          </SettingsTabGroup>
-
-          <div className="border-t border-[#DEDDE6]/80" />
-
-          <SettingsTabGroup label={t.settingsGroupWorkflow}>
-            {(role === "OWNER" || role === "ADMIN" || role === "AGENT" || role === "QC" || role === "VIEWER") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("automation")}
-                className={tabButtonClass(activeTab === "automation")}
-              >
-                <Workflow size={16} />
-                {t.automationTab}
-              </button>
-            )}
-            {(role === "OWNER" || role === "ADMIN") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("integrations")}
-                className={tabButtonClass(activeTab === "integrations")}
-              >
-                <Plug size={16} />
-                {t.integrationsTab}
-              </button>
-            )}
-          </SettingsTabGroup>
-
-          <div className="border-t border-[#DEDDE6]/80" />
-
-          <SettingsTabGroup label={t.settingsGroupAccount}>
-            {role && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("profile")}
-                className={tabButtonClass(activeTab === "profile")}
-              >
-                <UserIcon size={16} />
-                {t.profileTab}
-              </button>
-            )}
-          </SettingsTabGroup>
-        </div>
 
         {/* Tab Content Panels (Mounted for mock fetch sequence, hidden via CSS) */}
-        <div className="transition-all duration-300">
+        <div>
           {(role === "OWNER" || role === "ADMIN") && (
-            <div className={`${activeTab === "channels" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
-              <Card className="border border-[#DEDDE6]/80 p-4 sm:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 rounded-2xl">
-                <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-                  <h2 className="font-heading text-lg font-semibold text-[#16182B]">LINE OA Integration</h2>
-                  <p className="text-sm text-[#767A8C]">
+            <div className={`${activeTab === "channels" ? "block" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
+                <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+                  <h2 className="font-heading text-lg font-medium text-foreground">LINE OA Integration</h2>
+                  <p className="text-sm text-muted-foreground">
                     Connect and configure LINE Official Accounts to sync conversations and verify webhooks.
                   </p>
                 </div>
@@ -238,11 +152,11 @@ function SettingsContent() {
           )}
 
           {(role === "OWNER" || role === "ADMIN" || role === "AGENT") && (
-            <div className={`${activeTab === "replies" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
-              <Card className="border border-[#DEDDE6]/80 p-4 sm:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 rounded-2xl">
-                <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-                  <h2 className="font-heading text-lg font-semibold text-[#16182B]">Quick Reply Templates</h2>
-                  <p className="text-sm text-[#767A8C]">
+            <div className={`${activeTab === "replies" ? "block" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
+                <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+                  <h2 className="font-heading text-lg font-medium text-foreground">Quick Reply Templates</h2>
+                  <p className="text-sm text-muted-foreground">
                     Manage reusable replies scoped to specific LINE OAs. Agents can quickly insert these into composers.
                   </p>
                 </div>
@@ -252,19 +166,19 @@ function SettingsContent() {
           )}
 
           {(role === "OWNER" || role === "ADMIN") && (
-            <div className={`${activeTab === "integrations" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
-              <Card className="border border-[#DEDDE6]/80 p-4 sm:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 rounded-2xl">
+            <div className={`${activeTab === "integrations" ? "block" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
                 <ConnectSettings />
               </Card>
             </div>
           )}
 
           {(role === "OWNER" || role === "ADMIN" || role === "AGENT" || role === "QC") && (
-            <div className={`${activeTab === "knowledge" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
-              <Card className="border border-[#DEDDE6]/80 p-4 sm:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 rounded-2xl">
-                <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-                  <h2 className="font-heading text-lg font-semibold text-[#16182B]">{t.knowledgeTitle}</h2>
-                  <p className="text-sm text-[#767A8C]">{t.knowledgeSubtitle}</p>
+            <div className={`${activeTab === "knowledge" ? "block" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
+                <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+                  <h2 className="font-heading text-lg font-medium text-foreground">{t.knowledgeTitle}</h2>
+                  <p className="text-sm text-muted-foreground">{t.knowledgeSubtitle}</p>
                 </div>
                 <KnowledgeSettingsPanel />
               </Card>
@@ -272,11 +186,11 @@ function SettingsContent() {
           )}
 
           {(role === "OWNER" || role === "ADMIN" || role === "AGENT" || role === "QC" || role === "VIEWER") && (
-            <div className={`${activeTab === "scenarios" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
-              <Card className="border border-[#DEDDE6]/80 p-4 sm:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 rounded-2xl">
-                <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-                  <h2 className="font-heading text-lg font-semibold text-[#16182B]">{t.scenariosTitle}</h2>
-                  <p className="text-sm text-[#767A8C]">{t.scenariosSubtitle}</p>
+            <div className={`${activeTab === "scenarios" ? "block" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
+                <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+                  <h2 className="font-heading text-lg font-medium text-foreground">{t.scenariosTitle}</h2>
+                  <p className="text-sm text-muted-foreground">{t.scenariosSubtitle}</p>
                 </div>
                 <ScenarioManager />
               </Card>
@@ -284,11 +198,11 @@ function SettingsContent() {
           )}
 
           {(role === "OWNER" || role === "ADMIN" || role === "AGENT" || role === "QC" || role === "VIEWER") && (
-            <div className={`${activeTab === "automation" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
-              <Card className="border border-[#DEDDE6]/80 p-4 sm:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 rounded-2xl">
-                <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-                  <h2 className="font-heading text-lg font-semibold text-[#16182B]">{t.automationTitle}</h2>
-                  <p className="text-sm text-[#767A8C]">{t.automationSubtitle}</p>
+            <div className={`${activeTab === "automation" ? "block" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
+                <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+                  <h2 className="font-heading text-lg font-medium text-foreground">{t.automationTitle}</h2>
+                  <p className="text-sm text-muted-foreground">{t.automationSubtitle}</p>
                 </div>
                 <AutomationManager />
               </Card>
@@ -296,16 +210,16 @@ function SettingsContent() {
           )}
 
           {(role === "OWNER" || role === "ADMIN") && (
-            <div className={`${activeTab === "team" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
-              <Card className="border border-[#DEDDE6]/80 p-4 sm:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className={`${activeTab === "team" ? "block" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <div>
-                  <h2 className="font-heading text-lg font-semibold text-[#16182B]">Team & Collaborators</h2>
-                  <p className="text-sm text-[#767A8C] mt-1">
+                  <h2 className="font-heading text-lg font-medium text-foreground">Team & Collaborators</h2>
+                  <p className="text-sm text-muted-foreground mt-1">
                     Invite new agents, change member roles, and review access privileges for this workspace.
                   </p>
                 </div>
                 <Link
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-[#4636D7] px-6 text-sm font-semibold text-white shadow-md shadow-[#4636D7]/15 hover:bg-[#382BB5] transition-all duration-200 cursor-pointer"
+                  className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   href="/app/settings/team"
                 >
                   Open Team Settings
@@ -315,24 +229,24 @@ function SettingsContent() {
           )}
 
           {role && (
-            <div className={`${activeTab === "profile" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
+            <div className={`${activeTab === "profile" ? "block" : "hidden"}`}>
               <ProfileEditor active={activeTab === "profile"} />
             </div>
           )}
 
           {(role === "OWNER" || role === "ADMIN") && (
-            <div className={`${activeTab === "ai" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
-              <Card className="border border-[#DEDDE6]/80 p-4 sm:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 rounded-2xl">
-                <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-                  <h2 className="font-heading text-lg font-semibold text-[#16182B]">{t.aiAssistantTitle}</h2>
-                  <p className="text-sm text-[#767A8C]">{t.aiAssistantSubtitle}</p>
+            <div className={`${activeTab === "ai" ? "block" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
+                <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+                  <h2 className="font-heading text-lg font-medium text-foreground">{t.aiAssistantTitle}</h2>
+                  <p className="text-sm text-muted-foreground">{t.aiAssistantSubtitle}</p>
                 </div>
                 <AiSettings />
               </Card>
             </div>
           )}
           {(role === "OWNER" || role === "ADMIN" || role === "QC") && (
-            <div className={`${activeTab === "ai-curation" ? "block animate-in fade-in-50 slide-in-from-bottom-2 duration-300" : "hidden"}`}>
+            <div className={`${activeTab === "ai-curation" ? "block" : "hidden"}`}>
               <AiCurationManager />
             </div>
           )}
@@ -345,8 +259,8 @@ function SettingsContent() {
 export default function SettingsPage() {
   return (
     <Suspense fallback={
-      <div className="flex h-full items-center justify-center bg-[#F7F7FA]">
-        <div className="text-sm text-[#767A8C]">Loading settings...</div>
+      <div className="flex h-full items-center justify-center bg-surface">
+        <div className="text-sm text-muted-foreground">Loading settings...</div>
       </div>
     }>
       <SettingsContent />
