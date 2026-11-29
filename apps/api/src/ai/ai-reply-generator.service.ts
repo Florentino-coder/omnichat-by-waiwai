@@ -1,9 +1,10 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { PromptTemplate } from "@prisma/client";
+import { Prisma, PromptTemplate } from "@prisma/client";
 import { ClaudeClient } from "../common/llm/claude.client";
 import { GeminiClient } from "../common/llm/gemini.client";
 import { GroqClient } from "../common/llm/groq.client";
 import { OpenAIClient } from "../common/llm/openai.client";
+import { LLMClient, LlmHistoryItem, LlmToolRound } from "../common/llm/llm.interface";
 import { KnowledgeService } from "../knowledge/knowledge.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { ScenarioService } from "../scenario/scenario.service";
@@ -19,7 +20,9 @@ import {
 } from "./ai-llm.util";
 import {
   AiReplyGenerateInput,
-  AiReplyGenerateResult
+  AiReplyGenerateResult,
+  AiToolCallRecord,
+  AiToolLoopOptions
 } from "./ai-reply-generator.types";
 
 const DEFAULT_SUGGESTED_REPLY_TEMPLATE = `คุณเป็นผู้ช่วย Agent ร้านค้าที่กำลังตอบแชทลูกค้าผ่าน LINE OA
@@ -93,6 +96,100 @@ export function parseConfidenceTag(rawSuggestion: string): {
   };
 }
 
+export const DEFAULT_MAX_TOOL_ROUNDS = 3;
+
+type ToolLoopOutcome = {
+  text: string | null;
+  records: AiToolCallRecord[];
+  stopped: boolean;
+  usage: { inputTokens: number; outputTokens: number };
+  model?: string;
+};
+
+/**
+ * Lets the model call tools for up to `maxRounds` turns, then asks once more
+ * with no tools so it has to answer in text. A tool result with `stop`
+ * (handoff, close) ends the loop right away.
+ */
+export async function runToolLoop(
+  client: LLMClient,
+  params: {
+    systemPrompt: string;
+    conversationHistory: LlmHistoryItem[];
+    toolLoop: AiToolLoopOptions;
+  }
+): Promise<ToolLoopOutcome> {
+  const generateWithTools = client.generateWithTools?.bind(client);
+  if (!generateWithTools) {
+    throw new Error("LLM client does not support tool calling");
+  }
+
+  const maxRounds = params.toolLoop.maxRounds ?? DEFAULT_MAX_TOOL_ROUNDS;
+  const rounds: LlmToolRound[] = [];
+  const records: AiToolCallRecord[] = [];
+  const usage = { inputTokens: 0, outputTokens: 0 };
+  let model: string | undefined;
+
+  for (let round = 0; round <= maxRounds; round += 1) {
+    const offerTools = round < maxRounds;
+    const response = await generateWithTools({
+      systemPrompt: params.systemPrompt,
+      conversationHistory: params.conversationHistory,
+      tools: offerTools ? params.toolLoop.tools : [],
+      previousRounds: rounds
+    });
+    usage.inputTokens += response.usage?.inputTokens ?? 0;
+    usage.outputTokens += response.usage?.outputTokens ?? 0;
+    model = response.model ?? model;
+
+    if (response.toolCalls.length === 0 || !offerTools) {
+      return { text: response.text, records, stopped: false, usage, model };
+    }
+
+    const results: LlmToolRound["results"] = [];
+    for (const call of response.toolCalls) {
+      const execution = await params.toolLoop.execute(call);
+      records.push({ name: call.name, args: call.args, result: execution.result, ok: execution.ok });
+      results.push({ id: call.id, name: call.name, result: execution.result });
+      if (execution.stop) {
+        return { text: response.text, records, stopped: true, usage, model };
+      }
+    }
+
+    rounds.push({ calls: response.toolCalls, results });
+  }
+
+  return { text: null, records, stopped: false, usage, model };
+}
+
+function buildAgentProfileInstruction(profile: { name: string; persona?: string | null }): string {
+  const persona = profile.persona?.trim();
+  return (
+    `\n\n[ตัวตนของผู้ช่วย]\nชื่อของคุณคือ "${profile.name}"` +
+    (persona ? `\nบุคลิกและวิธีพูด: ${persona}` : "")
+  );
+}
+
+function buildCustomerFactsInstruction(customer: {
+  phone: string | null;
+  email: string | null;
+  attributes: Prisma.JsonValue | null;
+}): string {
+  const facts: string[] = [];
+  if (customer.phone) facts.push(`เบอร์โทร: ${customer.phone}`);
+  if (customer.email) facts.push(`อีเมล: ${customer.email}`);
+  const attributes = customer.attributes;
+  if (attributes && typeof attributes === "object" && !Array.isArray(attributes)) {
+    for (const [key, value] of Object.entries(attributes)) {
+      if (value !== null && value !== undefined && String(value).trim()) {
+        facts.push(`${key}: ${String(value)}`);
+      }
+    }
+  }
+  const body = facts.length > 0 ? facts.map((fact) => `- ${fact}`).join("\n") : "ไม่มี";
+  return `\n\n[ข้อมูลลูกค้าที่บันทึกไว้]\n${body}`;
+}
+
 @Injectable()
 export class AiReplyGeneratorService {
   private readonly logger = new Logger(AiReplyGeneratorService.name);
@@ -118,7 +215,10 @@ export class AiReplyGeneratorService {
       provider,
       applyScenarioActions = true,
       extraInstructions,
-      includeConfidence
+      includeConfidence,
+      agentProfile,
+      includeCustomerAttributes,
+      toolLoop
     } = input;
 
     const conversation = await this.prisma.conversation.findFirst({
@@ -313,6 +413,20 @@ export class AiReplyGeneratorService {
 
     compiledPromptWithInstructions += antiHallucinationRules;
 
+    if (agentProfile) {
+      compiledPromptWithInstructions += buildAgentProfileInstruction(agentProfile);
+    }
+
+    if (includeCustomerAttributes) {
+      compiledPromptWithInstructions += buildCustomerFactsInstruction(customer);
+    }
+
+    if (toolLoop && toolLoop.tools.length > 0) {
+      compiledPromptWithInstructions +=
+        "\n\n[เครื่องมือ]\nคุณเรียกใช้ tool ที่มีให้ได้เมื่อจำเป็น (เช่น ติดแท็ก บันทึกข้อมูลลูกค้า ตรวจสลิป ค้นข้อมูลเพิ่ม ปิดแชท หรือส่งต่อให้เจ้าหน้าที่) " +
+        "ถ้าตอบไม่ได้หรือลูกค้าต้องการคุยกับคน ให้เรียก handoff พร้อมสรุปสั้นๆ แทนการเดาคำตอบ";
+    }
+
     if (includeConfidence) {
       compiledPromptWithInstructions += "\n\n[CRITICAL REQUIREMENT]\n" +
         "You must evaluate your confidence score in the accuracy of your response based on the Knowledge Base and conversation history.\n" +
@@ -332,16 +446,30 @@ export class AiReplyGeneratorService {
     });
 
     const llmStartedAt = Date.now();
+    const useTools = Boolean(
+      toolLoop && toolLoop.tools.length > 0 && activeLlmClient.generateWithTools
+    );
+    let toolRun: ToolLoopOutcome | undefined;
     try {
-      const rawSuggestion = await activeLlmClient.generateReply({
-        systemPrompt: compiledPromptWithInstructions,
-        conversationHistory: historyForLlm
-      });
+      if (useTools && toolLoop) {
+        toolRun = await runToolLoop(activeLlmClient, {
+          systemPrompt: compiledPromptWithInstructions,
+          conversationHistory: historyForLlm,
+          toolLoop
+        });
+      }
+
+      const rawSuggestion = toolRun
+        ? toolRun.text ?? ""
+        : await activeLlmClient.generateReply({
+            systemPrompt: compiledPromptWithInstructions,
+            conversationHistory: historyForLlm
+          });
 
       let confidence: number | undefined;
       let textToNormalize = rawSuggestion;
 
-      if (includeConfidence) {
+      if (includeConfidence && !(toolRun?.stopped && !rawSuggestion.trim())) {
         const parsed = parseConfidenceTag(rawSuggestion);
         confidence = parsed.confidence;
         textToNormalize = parsed.textToNormalize;
@@ -365,7 +493,15 @@ export class AiReplyGeneratorService {
         knowledgeCitations: knowledgeResult.citations,
         latencyMs: Date.now() - llmStartedAt,
         provider,
-        confidence
+        confidence,
+        ...(toolRun
+          ? {
+              toolCalls: toolRun.records,
+              stoppedByTool: toolRun.stopped,
+              usage: toolRun.usage,
+              model: toolRun.model
+            }
+          : {})
       };
     } catch (llmError) {
       const errorCode = extractLlmErrorCode(llmError);
@@ -382,7 +518,8 @@ export class AiReplyGeneratorService {
         outcome: "llm_failed",
         errorCode,
         llmError,
-        provider
+        provider,
+        ...(toolRun ? { toolCalls: toolRun.records } : {})
       };
     }
   }

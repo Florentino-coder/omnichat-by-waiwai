@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadGatewayException, BadRequestException } from "@nestjs/common";
 import {
   AuditAction,
+  ConversationHandler,
   MessageDirection,
   MessageSource,
   MessageType
@@ -10,6 +11,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { ReplyLineMessageDto } from "./dto/reply-line-message.dto";
 import { AiPolicyService } from "../ai/ai-policy.service";
+import { takeOverConversation } from "../ai/agent/conversation-handler.util";
 
 @Injectable()
 export class LineReplyService {
@@ -135,6 +137,20 @@ export class LineReplyService {
       where: { id: conversation.id },
       data: { lastMessageAt: sentAt }
     });
+
+    // A person typing a reply takes the chat over, so the AI stops answering
+    // and the auto-handback sweep sees that someone picked it up.
+    if (
+      !isSystem &&
+      (conversation.handler === ConversationHandler.AI || !conversation.assignedToMemberId)
+    ) {
+      await takeOverConversation(this.prisma, this.realtimeService, {
+        tenantId,
+        userId,
+        conversation,
+        trigger: "human_reply"
+      });
+    }
 
     if (!isSystem) {
       await this.prisma.aiSuggestion.updateMany({

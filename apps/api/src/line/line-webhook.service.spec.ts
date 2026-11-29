@@ -3,8 +3,7 @@ import { CryptoSecretService } from "../auth/crypto-secret.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { LineWebhookService } from "./line-webhook.service";
-import { AiAutoReplyService } from "../ai/ai-auto-reply.service";
-import { AiHybridDraftService } from "../ai/ai-hybrid-draft.service";
+import { AiAgentQueueService } from "../ai/agent/ai-agent-queue.service";
 import { AutomationService } from "../automation/automation.service";
 
 type MockPrisma = {
@@ -493,7 +492,7 @@ describe("LineWebhookService", () => {
     );
   });
 
-  it("invokes AI auto-reply after automation dispatch for inbound text", async () => {
+  it("enqueues the AI agent after automation dispatch for inbound text", async () => {
     const prisma = createPrisma();
     prisma.lineChannel.findUnique.mockResolvedValue(activeLineChannel());
     prisma.conversation.upsert.mockResolvedValue({ id: "conversation-1" });
@@ -511,9 +510,9 @@ describe("LineWebhookService", () => {
       dispatchEvent: jest.fn().mockResolvedValue(undefined)
     } as unknown as AutomationService;
 
-    const aiAutoReplyService = {
-      tryAutoReply: jest.fn().mockResolvedValue({ outcome: "skipped", reason: "disabled" })
-    } as unknown as AiAutoReplyService;
+    const aiAgentQueueService = {
+      enqueue: jest.fn().mockResolvedValue(undefined)
+    } as unknown as AiAgentQueueService;
 
     await new LineWebhookService(
       prisma as unknown as PrismaService,
@@ -522,7 +521,7 @@ describe("LineWebhookService", () => {
       undefined,
       undefined,
       automationService,
-      aiAutoReplyService
+      aiAgentQueueService
     ).process("line-channel-1", {
       events: [
         {
@@ -534,7 +533,6 @@ describe("LineWebhookService", () => {
       ]
     });
 
-    expect(automationService.dispatchEvent).toHaveBeenCalled();
     expect(automationService.dispatchEvent).toHaveBeenCalledWith(
       "tenant-1",
       "conversation-1",
@@ -543,51 +541,71 @@ describe("LineWebhookService", () => {
         skipRuleIds: ["rule-resumed"]
       })
     );
-    expect(aiAutoReplyService.tryAutoReply).toHaveBeenCalledWith({
+    expect(aiAgentQueueService.enqueue).toHaveBeenCalledWith({
       tenantId: "tenant-1",
       conversationId: "conversation-1",
-      inboundMessageId: "message-1",
-      messageText: "hello"
+      inboundMessageId: "message-1"
     });
   });
 
-  it("triggers hybrid draft generation on skipped auto-reply if enabled", async () => {
+  it("does not wait for the AI: a failing enqueue never fails the webhook", async () => {
     const prisma = createPrisma();
     prisma.lineChannel.findUnique.mockResolvedValue(activeLineChannel());
-    prisma.conversation.findUnique.mockResolvedValue({
-      id: "conversation-1",
-      displayName: "John",
-      pictureUrl: "http://url"
-    });
-    prisma.conversation.upsert.mockResolvedValue({
-      id: "conversation-1",
-      tenantId: "tenant-1"
-    });
+    prisma.conversation.upsert.mockResolvedValue({ id: "conversation-1" });
     prisma.message.upsert.mockResolvedValue({ id: "message-1" });
     prisma.lineChannel.update.mockResolvedValue({ id: "line-channel-1" });
     prisma.auditLog.create.mockResolvedValue({ id: "audit-1" });
-    prisma.tenantSettings.findUnique.mockResolvedValue({
-      enableAiSuggest: true,
-      enableHybridAutoDraft: true
-    });
 
     const crypto = {
       decrypt: jest.fn().mockReturnValue("channel-secret"),
       encrypt: jest.fn()
     } as unknown as CryptoSecretService;
 
-    const automationService = {
-      resumeWaitingRuns: jest.fn().mockResolvedValue(["rule-resumed"]),
-      dispatchEvent: jest.fn().mockResolvedValue(undefined)
-    } as unknown as AutomationService;
+    const aiAgentQueueService = {
+      enqueue: jest.fn().mockRejectedValue(new Error("redis down"))
+    } as unknown as AiAgentQueueService;
 
-    const aiAutoReplyService = {
-      tryAutoReply: jest.fn().mockResolvedValue({ outcome: "skipped", reason: "disabled" })
-    } as unknown as AiAutoReplyService;
+    await expect(
+      new LineWebhookService(
+        prisma as unknown as PrismaService,
+        crypto,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        aiAgentQueueService
+      ).process("line-channel-1", {
+        events: [
+          {
+            type: "message",
+            source: { type: "user", userId: "U123" },
+            message: { id: "msg-1", type: "text", text: "hello" },
+            timestamp: 1700000000000
+          }
+        ]
+      })
+    ).resolves.toBeUndefined();
 
-    const aiHybridDraftService = {
-      tryHybridDraft: jest.fn().mockResolvedValue(undefined)
-    } as unknown as AiHybridDraftService;
+    expect(aiAgentQueueService.enqueue).toHaveBeenCalledTimes(1);
+    expect(prisma.lineChannel.update).toHaveBeenCalled();
+  });
+
+  it("does not enqueue the AI agent for non-text messages", async () => {
+    const prisma = createPrisma();
+    prisma.lineChannel.findUnique.mockResolvedValue(activeLineChannel());
+    prisma.conversation.upsert.mockResolvedValue({ id: "conversation-1" });
+    prisma.message.upsert.mockResolvedValue({ id: "message-1" });
+    prisma.lineChannel.update.mockResolvedValue({ id: "line-channel-1" });
+    prisma.auditLog.create.mockResolvedValue({ id: "audit-1" });
+
+    const crypto = {
+      decrypt: jest.fn().mockReturnValue("channel-secret"),
+      encrypt: jest.fn()
+    } as unknown as CryptoSecretService;
+
+    const aiAgentQueueService = {
+      enqueue: jest.fn().mockResolvedValue(undefined)
+    } as unknown as AiAgentQueueService;
 
     await new LineWebhookService(
       prisma as unknown as PrismaService,
@@ -595,87 +613,20 @@ describe("LineWebhookService", () => {
       undefined,
       undefined,
       undefined,
-      automationService,
-      aiAutoReplyService,
-      aiHybridDraftService
+      undefined,
+      aiAgentQueueService
     ).process("line-channel-1", {
       events: [
         {
           type: "message",
           source: { type: "user", userId: "U123" },
-          message: { id: "msg-1", type: "text", text: "hello" },
+          message: { id: "sticker-1", type: "sticker", packageId: "1", stickerId: "2" },
           timestamp: 1700000000000
         }
       ]
     });
 
-    expect(aiHybridDraftService.tryHybridDraft).toHaveBeenCalledWith(
-      "tenant-1",
-      "conversation-1",
-      "message-1",
-      "hello"
-    );
-  });
-
-  it("skips hybrid draft generation on low_confidence auto-reply skip outcome", async () => {
-    const prisma = createPrisma();
-    prisma.lineChannel.findUnique.mockResolvedValue(activeLineChannel());
-    prisma.conversation.findUnique.mockResolvedValue({
-      id: "conversation-1",
-      displayName: "John",
-      pictureUrl: "http://url"
-    });
-    prisma.conversation.upsert.mockResolvedValue({
-      id: "conversation-1",
-      tenantId: "tenant-1"
-    });
-    prisma.message.upsert.mockResolvedValue({ id: "message-1" });
-    prisma.lineChannel.update.mockResolvedValue({ id: "line-channel-1" });
-    prisma.auditLog.create.mockResolvedValue({ id: "audit-1" });
-    prisma.tenantSettings.findUnique.mockResolvedValue({
-      enableAiSuggest: true,
-      enableHybridAutoDraft: true
-    });
-
-    const crypto = {
-      decrypt: jest.fn().mockReturnValue("channel-secret"),
-      encrypt: jest.fn()
-    } as unknown as CryptoSecretService;
-
-    const automationService = {
-      resumeWaitingRuns: jest.fn().mockResolvedValue(["rule-resumed"]),
-      dispatchEvent: jest.fn().mockResolvedValue(undefined)
-    } as unknown as AutomationService;
-
-    const aiAutoReplyService = {
-      tryAutoReply: jest.fn().mockResolvedValue({ outcome: "skipped", reason: "low_confidence" })
-    } as unknown as AiAutoReplyService;
-
-    const aiHybridDraftService = {
-      tryHybridDraft: jest.fn().mockResolvedValue(undefined)
-    } as unknown as AiHybridDraftService;
-
-    await new LineWebhookService(
-      prisma as unknown as PrismaService,
-      crypto,
-      undefined,
-      undefined,
-      undefined,
-      automationService,
-      aiAutoReplyService,
-      aiHybridDraftService
-    ).process("line-channel-1", {
-      events: [
-        {
-          type: "message",
-          source: { type: "user", userId: "U123" },
-          message: { id: "msg-1", type: "text", text: "hello" },
-          timestamp: 1700000000000
-        }
-      ]
-    });
-
-    expect(aiHybridDraftService.tryHybridDraft).not.toHaveBeenCalled();
+    expect(aiAgentQueueService.enqueue).not.toHaveBeenCalled();
   });
 
   it("stores inbound LINE image messages without downloading media to storage", async () => {

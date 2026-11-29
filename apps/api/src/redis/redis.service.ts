@@ -6,6 +6,7 @@ import type { RedisOptions } from "ioredis";
 export interface RedisClient {
   ping(): Promise<string>;
   set(key: string, value: string, mode: "EX", ttlSeconds: number): Promise<unknown>;
+  set(key: string, value: string, mode: "EX", ttlSeconds: number, flag: "NX"): Promise<unknown>;
   get(key: string): Promise<string | null>;
   del(key: string | string[]): Promise<unknown>;
   sadd(key: string, member: string): Promise<unknown>;

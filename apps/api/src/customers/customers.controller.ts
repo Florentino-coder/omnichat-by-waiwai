@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Query, UseGuards } from "@nestjs/common";
 import { Role } from "@prisma/client";
 import { Roles } from "../auth/decorators/roles.decorator";
 import { TenantCtx } from "../auth/decorators/tenant-context.decorator";
@@ -7,12 +7,19 @@ import { RolesGuard } from "../auth/guards/roles.guard";
 import { TenantGuard } from "../auth/guards/tenant.guard";
 import { JwtTenantPayload } from "../auth/types/auth.types";
 import { CustomersService } from "./customers.service";
+import { ListCustomersQueryDto } from "./dto/list-customers.dto";
 import { PatchCustomerDto } from "./dto/patch-customer.dto";
 
 @Controller("customers")
 @UseGuards(JwtAuthGuard, TenantGuard, RolesGuard)
 export class CustomersController {
   constructor(private readonly customersService: CustomersService) {}
+
+  @Get()
+  @Roles(Role.OWNER, Role.ADMIN, Role.AGENT, Role.QC)
+  list(@TenantCtx() ctx: JwtTenantPayload, @Query() query: ListCustomersQueryDto) {
+    return this.customersService.list(ctx.tenantId, query);
+  }
 
   @Get(":id")
   @Roles(Role.OWNER, Role.ADMIN, Role.AGENT, Role.QC)
@@ -30,6 +37,6 @@ export class CustomersController {
     @Param("id") id: string,
     @Body() dto: PatchCustomerDto
   ) {
-    return this.customersService.update(ctx.tenantId, id, dto);
+    return this.customersService.update(ctx.tenantId, ctx.sub, id, dto);
   }
 }

@@ -9,6 +9,10 @@ type MockPrisma = {
   conversation: {
     findFirst: jest.Mock<Promise<unknown>, [unknown]>;
     update: jest.Mock<Promise<unknown>, [unknown]>;
+    updateMany: jest.Mock<Promise<unknown>, [unknown]>;
+  };
+  workspaceMember: {
+    findFirst: jest.Mock<Promise<unknown>, [unknown]>;
   };
   lineChannel: {
     findFirst: jest.Mock<Promise<unknown>, [unknown]>;
@@ -35,7 +39,11 @@ type MockPrisma = {
 const createPrisma = (): MockPrisma => ({
   conversation: {
     findFirst: jest.fn<Promise<unknown>, [unknown]>(),
-    update: jest.fn<Promise<unknown>, [unknown]>()
+    update: jest.fn<Promise<unknown>, [unknown]>(),
+    updateMany: jest.fn<Promise<unknown>, [unknown]>().mockResolvedValue({ count: 1 })
+  },
+  workspaceMember: {
+    findFirst: jest.fn<Promise<unknown>, [unknown]>().mockResolvedValue({ id: "member-1" })
   },
   lineChannel: {
     findFirst: jest.fn<Promise<unknown>, [unknown]>()
@@ -379,5 +387,85 @@ describe("LineReplyService", () => {
       data: { status: "superseded" }
     });
   });
-});
+  describe("Stage 11 takeover on human reply", () => {
+    function arrange(conversation: Record<string, unknown>) {
+      const prisma = createPrisma();
+      prisma.conversation.findFirst.mockResolvedValue({
+        id: "conversation-1",
+        tenantId: "tenant-1",
+        workspaceId: "workspace-1",
+        lineChannelId: "line-channel-1",
+        externalThreadId: "U123",
+        ...conversation
+      });
+      prisma.lineChannel.findFirst.mockResolvedValue({
+        id: "line-channel-1",
+        tenantId: "tenant-1",
+        encryptedChannelAccessToken: "encrypted-token"
+      });
+      prisma.message.create.mockResolvedValue({ id: "message-2" });
+      prisma.message.findFirst.mockResolvedValue(null);
+      prisma.auditLog.create.mockResolvedValue({ id: "audit-1" });
+      global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200 }) as unknown as typeof fetch;
+      const crypto = {
+        decrypt: jest.fn().mockReturnValue("channel-token"),
+        encrypt: jest.fn()
+      } as unknown as CryptoSecretService;
+      const realtime = { publishTenantEvent: jest.fn().mockResolvedValue(undefined) };
+      return { prisma, crypto, realtime };
+    }
 
+    it("hands an AI conversation to the person who replied", async () => {
+      const { prisma, crypto, realtime } = arrange({ handler: "AI", assignedToMemberId: null });
+
+      await createService(prisma, crypto, realtime as unknown as RealtimeService).replyText(
+        "tenant-1",
+        "user-1",
+        "conversation-1",
+        { text: "เดี๋ยวแอดมินดูให้ครับ" }
+      );
+
+      expect(prisma.workspaceMember.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ tenantId: "tenant-1", userId: "user-1" })
+        })
+      );
+      expect(prisma.conversation.updateMany).toHaveBeenCalledWith({
+        where: { id: "conversation-1", tenantId: "tenant-1", deletedAt: null },
+        data: expect.objectContaining({ handler: "HUMAN", assignedToMemberId: "member-1" })
+      });
+      expect(prisma.auditLog.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          action: AuditAction.CONVERSATION_TAKEN_OVER,
+          userId: "user-1",
+          metadata: expect.objectContaining({ trigger: "human_reply", previousHandler: "AI" })
+        })
+      });
+      expect(realtime.publishTenantEvent).toHaveBeenCalledWith(
+        "tenant-1",
+        "conversation.updated",
+        expect.objectContaining({ change: "takeover", handler: "HUMAN" })
+      );
+    });
+
+    it("leaves an assigned human conversation alone and never takes over for system replies", async () => {
+      const assigned = arrange({ handler: "HUMAN", assignedToMemberId: "member-9" });
+      await createService(assigned.prisma, assigned.crypto).replyText(
+        "tenant-1",
+        "user-1",
+        "conversation-1",
+        { text: "ครับ" }
+      );
+      expect(assigned.prisma.conversation.updateMany).not.toHaveBeenCalled();
+
+      const system = arrange({ handler: "AI", assignedToMemberId: null });
+      await createService(system.prisma, system.crypto).replyText(
+        "tenant-1",
+        "system",
+        "conversation-1",
+        { text: "สวัสดีค่ะ" }
+      );
+      expect(system.prisma.conversation.updateMany).not.toHaveBeenCalled();
+    });
+  });
+});

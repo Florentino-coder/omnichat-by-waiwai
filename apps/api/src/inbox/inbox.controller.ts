@@ -1,8 +1,9 @@
-import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query, Res, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query, Res, UseGuards } from "@nestjs/common";
 import type { Response } from "express";
 import {
   Conversation,
   ConversationInternalNote,
+  ConversationHandler,
   ConversationPriority,
   ConversationTag,
   ConversationTagLink,
@@ -49,12 +50,16 @@ export class InboxController {
     @TenantCtx() ctx: JwtTenantPayload,
     @Query("limit") limit?: string,
     @Query("offset") offset?: string,
-    @Query("tagName") tagName?: string
+    @Query("tagName") tagName?: string,
+    @Query("handler") handler?: string,
+    @Query("view") view?: string
   ): Promise<InboxConversation[]> {
     return this.inboxService.listConversations(ctx.tenantId, {
       limit: readPositiveInt(limit),
       offset: readPositiveInt(offset),
-      tagName: tagName?.trim() || undefined
+      tagName: tagName?.trim() || undefined,
+      handler: readEnumQuery(handler, Object.values(ConversationHandler), "handler"),
+      view: readEnumQuery(view, ["handoff"] as const, "view")
     });
   }
 
@@ -402,6 +407,21 @@ export class InboxController {
       dto.systemPrompt
     );
   }
+}
+
+function readEnumQuery<T extends string>(
+  value: string | undefined,
+  allowed: readonly T[],
+  name: string
+): T | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  if (!(allowed as readonly string[]).includes(trimmed)) {
+    throw new BadRequestException(`${name} must be one of: ${allowed.join(", ")}`);
+  }
+  return trimmed as T;
 }
 
 function readPositiveInt(value: string | undefined): number | undefined {

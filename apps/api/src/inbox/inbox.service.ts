@@ -5,6 +5,7 @@ import {
   AiAutoReplyMode,
   Conversation,
   ConversationInternalNote,
+  ConversationHandler,
   ConversationPriority,
   ConversationTag,
   ConversationTagLink,
@@ -148,6 +149,10 @@ export type ListConversationsOptions = {
   limit?: number;
   offset?: number;
   tagName?: string;
+  /** Stage 11: who holds the chat. */
+  handler?: ConversationHandler;
+  /** "handoff": chats the AI handed to a person that are not resolved yet. */
+  view?: "handoff";
 };
 
 export type ListSavedRepliesOptions = {
@@ -246,6 +251,14 @@ export class InboxService {
       where: {
         tenantId,
         deletedAt: null,
+        ...(options.handler ? { handler: options.handler } : {}),
+        ...(options.view === "handoff"
+          ? {
+              handler: ConversationHandler.HUMAN,
+              handoffReason: { not: null },
+              status: { not: "RESOLVED" }
+            }
+          : {}),
         ...(options.tagName
           ? {
               tagLinks: {
