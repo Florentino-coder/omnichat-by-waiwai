@@ -133,6 +133,7 @@ export class GeminiClient implements LLMClient {
     conversationHistory: LlmHistoryItem[];
     tools: LlmToolDefinition[];
     previousRounds: LlmToolRound[];
+    toolChoice?: "auto" | "none";
   }): Promise<LlmToolResponse> {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
@@ -171,6 +172,9 @@ export class GeminiClient implements LLMClient {
           }))
         }
       ],
+      ...(params.toolChoice === "none"
+        ? { toolConfig: { functionCallingConfig: { mode: "NONE" } } }
+        : {}),
       generationConfig: { temperature: 0.2, maxOutputTokens: 2048 }
     };
 

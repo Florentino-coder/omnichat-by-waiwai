@@ -132,11 +132,14 @@ export async function runToolLoop(
 
   for (let round = 0; round <= maxRounds; round += 1) {
     const offerTools = round < maxRounds;
+    // Providers reject an empty tool list once the transcript has tool turns,
+    // so the last turn keeps the tools declared and only forbids calling them.
     const response = await generateWithTools({
       systemPrompt: params.systemPrompt,
       conversationHistory: params.conversationHistory,
-      tools: offerTools ? params.toolLoop.tools : [],
-      previousRounds: rounds
+      tools: params.toolLoop.tools,
+      previousRounds: rounds,
+      toolChoice: offerTools ? "auto" : "none"
     });
     usage.inputTokens += response.usage?.inputTokens ?? 0;
     usage.outputTokens += response.usage?.outputTokens ?? 0;

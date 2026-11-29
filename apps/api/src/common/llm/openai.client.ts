@@ -67,6 +67,7 @@ export class OpenAIClient implements LLMClient {
     conversationHistory: LlmHistoryItem[];
     tools: LlmToolDefinition[];
     previousRounds: LlmToolRound[];
+    toolChoice?: "auto" | "none";
   }): Promise<LlmToolResponse> {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
@@ -113,6 +114,7 @@ export class OpenAIClient implements LLMClient {
         messages,
         temperature: 0.2,
         max_tokens: 1000,
+        tool_choice: params.toolChoice ?? "auto",
         tools: params.tools.map((tool) => ({
           type: "function",
           function: {

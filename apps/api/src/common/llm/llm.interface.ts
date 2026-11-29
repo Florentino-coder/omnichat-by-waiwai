@@ -59,6 +59,8 @@ export interface LLMClient {
     conversationHistory: LlmHistoryItem[];
     tools: LlmToolDefinition[];
     previousRounds: LlmToolRound[];
+    /** "none" keeps the tools declared (needed for the transcript) but forces a text answer. */
+    toolChoice?: "auto" | "none";
   }): Promise<LlmToolResponse>;
 
   analyzeImage?(params: {
