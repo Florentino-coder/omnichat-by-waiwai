@@ -246,3 +246,27 @@ function normalizeErrorText(message: unknown): string | null {
   }
   return message != null ? String(message) : null;
 }
+
+export type PageMeta = { page: number; limit: number; total: number };
+
+/**
+ * Like `apiFetch`, but keeps the envelope's `meta` for paginated lists
+ * (`{ success, data, meta: { page, limit, total } }`).
+ */
+export async function apiFetchPage<T>(path: string, options: ApiOptions = {}): Promise<{ data: T; meta: PageMeta | null }> {
+  const response = await authorizedFetch(path, options);
+  const body = (await response.json().catch(() => null)) as
+    | (ApiEnvelope<T> & { meta?: PageMeta })
+    | null;
+
+  if (!response.ok) {
+    throw new Error(readErrorMessage(body) ?? "Request failed");
+  }
+  if (!isEnvelope<T>(body)) {
+    return { data: body as unknown as T, meta: null };
+  }
+  if (!body.success) {
+    throw new Error(normalizeErrorText(body.error?.message) ?? "Request failed");
+  }
+  return { data: body.data, meta: body.meta ?? null };
+}

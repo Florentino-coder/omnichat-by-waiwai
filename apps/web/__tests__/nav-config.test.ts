@@ -8,7 +8,9 @@ describe("nav-config", () => {
   it("gives owners and admins the full workspace menu", () => {
     for (const role of ["OWNER", "ADMIN"]) {
       expect(itemIds(role)).toEqual([
+        "home",
         "inbox",
+        "contacts",
         "replies",
         "ai-agent",
         "knowledge",
@@ -29,11 +31,11 @@ describe("nav-config", () => {
   });
 
   it("keeps agents on conversation work only", () => {
-    expect(itemIds("AGENT")).toEqual(["inbox", "replies", "knowledge", "profile"]);
+    expect(itemIds("AGENT")).toEqual(["inbox", "contacts", "replies", "knowledge", "profile"]);
   });
 
   it("gives QC review tools without workspace admin", () => {
-    expect(itemIds("QC")).toEqual(["inbox", "knowledge", "ai-curation", "reports", "qa", "profile"]);
+    expect(itemIds("QC")).toEqual(["inbox", "contacts", "knowledge", "ai-curation", "reports", "qa", "profile"]);
   });
 
   it("gives viewers reports and their profile only", () => {
@@ -51,8 +53,8 @@ describe("nav-config", () => {
   });
 
   it("sends each role to its own landing page", () => {
-    expect(landingPathForRole("OWNER")).toBe("/app/inbox");
-    expect(landingPathForRole("ADMIN")).toBe("/app/inbox");
+    expect(landingPathForRole("OWNER")).toBe("/app/home");
+    expect(landingPathForRole("ADMIN")).toBe("/app/home");
     expect(landingPathForRole("AGENT")).toBe("/app/inbox");
     expect(landingPathForRole("QC")).toBe("/app/qa");
     expect(landingPathForRole("VIEWER")).toBe("/app/reports");

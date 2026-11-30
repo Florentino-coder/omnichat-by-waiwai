@@ -94,6 +94,10 @@ OWNER, ADMIN, AGENT. Body `{ "availability": "ONLINE" | "AWAY" | "OFFLINE" }`. C
 
 ### `GET /customers?search=&page=&limit=`
 OWNER, ADMIN, AGENT, QC. Search matches name, phone or email. `meta: { page, limit, total }`.
+Each row also has `conversation_count`, plus `last_message_at` and `handler` from the customer's most recent conversation (`null` when there is none). Added for the Contacts page.
+
+### `GET /customers/:id`
+OWNER, ADMIN, AGENT, QC. Also returns `conversations: [{ id, channel_name, status, handler, last_message_at }]`, newest first. Added for the contact detail page.
 
 ### `PATCH /customers/:id`
 OWNER, ADMIN, AGENT. Adds `notes` and `attributes` (flat map of strings, `null` removes a key, ≤ 30 keys, keys ≤ 40 chars without `.` or `$`). Now writes `CUSTOMER_UPDATED` with `metadata.fields` (for example `["phone", "attributes.size"]`).
@@ -106,9 +110,11 @@ OWNER, ADMIN, QC, VIEWER.
   "conversations": { "withAi": 60, "handledByAiOnly": 40, "handedOff": 20, "resolutionRate": 0.6667 },
   "handoffs": { "total": 25, "byReason": { "low_confidence": 10 }, "withSummaryRate": 1 },
   "latencyMs": { "p50": 2100, "p95": 9800 },
-  "creditsUsed": 105
+  "creditsUsed": 105,
+  "daily": [{ "date": "2026-11-30", "aiOnly": 12, "handedOff": 2 }]
 }
 ```
+`daily` has one entry per UTC day in the range (zero-filled, same bucketing as `/reporting/charts`): conversations AI worked on that day without handing off, and those it handed off. Used by the Home chart.
 
 ## Realtime
 

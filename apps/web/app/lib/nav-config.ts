@@ -5,6 +5,7 @@ import {
   ChartNoAxesColumn,
   ClipboardCheck,
   GitBranch,
+  House,
   Inbox,
   Library,
   Megaphone,
@@ -14,6 +15,7 @@ import {
   Receipt,
   ScrollText,
   User,
+  UserSquare,
   Users,
   Workflow
 } from "lucide-react";
@@ -65,11 +67,27 @@ export const NAV_GROUPS: NavGroup[] = [
     label: { th: "แชท", en: "Chat" },
     items: [
       {
+        id: "home",
+        label: { th: "หน้าแรก", en: "Home" },
+        icon: House,
+        href: "/app/home",
+        path: "/app/home",
+        roles: MANAGERS
+      },
+      {
         id: "inbox",
         label: { th: "กล่องข้อความ", en: "Inbox" },
         icon: Inbox,
         href: "/app/inbox",
         path: "/app/inbox",
+        roles: ["OWNER", "ADMIN", "AGENT", "QC"]
+      },
+      {
+        id: "contacts",
+        label: { th: "ลูกค้า", en: "Contacts" },
+        icon: UserSquare,
+        href: "/app/contacts",
+        path: "/app/contacts",
         roles: ["OWNER", "ADMIN", "AGENT", "QC"]
       },
       settingsItem("replies", "replies", { th: "คำตอบด่วน", en: "Quick replies" }, MessageSquareQuote, [
@@ -201,6 +219,9 @@ export function landingPathForRole(role: string | null | undefined): string {
       return "/app/qa";
     case "VIEWER":
       return "/app/reports";
+    case "OWNER":
+    case "ADMIN":
+      return "/app/home";
     default:
       return "/app/inbox";
   }

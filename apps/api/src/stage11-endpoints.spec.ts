@@ -68,7 +68,22 @@ describe("CustomersService list and attribute edits", () => {
             attributes: null,
             notes: null,
             createdAt: new Date("2026-11-01"),
-            updatedAt: new Date("2026-11-02")
+            updatedAt: new Date("2026-11-02"),
+            _count: { conversations: 2 },
+            conversations: [{ lastMessageAt: new Date("2026-11-03T04:00:00.000Z"), handler: "HUMAN" }]
+          },
+          {
+            id: "c-2",
+            displayName: null,
+            avatarUrl: null,
+            phone: null,
+            email: null,
+            attributes: null,
+            notes: null,
+            createdAt: new Date("2026-11-01"),
+            updatedAt: new Date("2026-11-01"),
+            _count: { conversations: 0 },
+            conversations: []
           }
         ]),
         count: jest.fn().mockResolvedValue(21),
@@ -90,6 +105,18 @@ describe("CustomersService list and attribute edits", () => {
     expect(args.skip).toBe(10);
     expect(result.meta).toEqual({ page: 2, limit: 10, total: 21 });
     expect(result.data[0]).toEqual(expect.objectContaining({ id: "c-1", display_name: "Som", attributes: {} }));
+    expect(result.data[0]).toEqual(
+      expect.objectContaining({
+        conversation_count: 2,
+        last_message_at: new Date("2026-11-03T04:00:00.000Z"),
+        handler: "HUMAN"
+      })
+    );
+    expect(result.data[1]).toEqual(
+      expect.objectContaining({ conversation_count: 0, last_message_at: null, handler: null })
+    );
+    expect(args.select._count).toEqual({ select: { conversations: { where: { tenantId: "t-1", deletedAt: null } } } });
+    expect(args.select.conversations.where).toEqual({ tenantId: "t-1", deletedAt: null });
 
     await service.list("t-1", {});
     expect(prisma.customer.findMany.mock.calls[1][0].where.OR).toBeUndefined();
@@ -116,11 +143,11 @@ describe("ReportingService.getAiAgentReport", () => {
     const prisma = {
       aiAgentRun: {
         findMany: jest.fn().mockResolvedValue([
-          { conversationId: "c-1", outcome: "REPLIED", latencyMs: 1000, creditsUsed: 1 },
-          { conversationId: "c-1", outcome: "REPLIED", latencyMs: 3000, creditsUsed: 1 },
-          { conversationId: "c-2", outcome: "HANDED_OFF", latencyMs: 2000, creditsUsed: 1 },
-          { conversationId: "c-3", outcome: "SKIPPED", latencyMs: 5, creditsUsed: 0 },
-          { conversationId: "c-4", outcome: null, latencyMs: null, creditsUsed: 0 }
+          { conversationId: "c-1", outcome: "REPLIED", latencyMs: 1000, creditsUsed: 1, createdAt: new Date("2026-11-02T03:00:00.000Z") },
+          { conversationId: "c-1", outcome: "REPLIED", latencyMs: 3000, creditsUsed: 1, createdAt: new Date("2026-11-02T05:00:00.000Z") },
+          { conversationId: "c-2", outcome: "HANDED_OFF", latencyMs: 2000, creditsUsed: 1, createdAt: new Date("2026-11-02T06:00:00.000Z") },
+          { conversationId: "c-3", outcome: "SKIPPED", latencyMs: 5, creditsUsed: 0, createdAt: new Date("2026-11-03T01:00:00.000Z") },
+          { conversationId: "c-4", outcome: null, latencyMs: null, creditsUsed: 0, createdAt: new Date("2026-11-03T02:00:00.000Z") }
         ])
       },
       auditLog: {
@@ -150,6 +177,10 @@ describe("ReportingService.getAiAgentReport", () => {
     });
     expect(report.latencyMs).toEqual({ p50: 1000, p95: 3000 });
     expect(report.creditsUsed).toBe(3);
+    expect(report.daily.find((day) => day.date === "2026-11-02")).toEqual({ date: "2026-11-02", aiOnly: 1, handedOff: 1 });
+    expect(report.daily.find((day) => day.date === "2026-11-03")).toEqual({ date: "2026-11-03", aiOnly: 1, handedOff: 0 });
+    expect(report.daily.find((day) => day.date === "2026-11-10")).toEqual({ date: "2026-11-10", aiOnly: 0, handedOff: 0 });
+    expect(report.daily[0].date).toBe("2026-11-01");
   });
 
   it("returns zeros for an empty period", async () => {
@@ -162,5 +193,7 @@ describe("ReportingService.getAiAgentReport", () => {
     expect(report.conversations.resolutionRate).toBe(0);
     expect(report.handoffs.withSummaryRate).toBe(0);
     expect(report.latencyMs).toEqual({ p50: null, p95: null });
+    expect(report.daily.length).toBeGreaterThan(0);
+    expect(report.daily.every((day) => day.aiOnly === 0 && day.handedOff === 0)).toBe(true);
   });
 });

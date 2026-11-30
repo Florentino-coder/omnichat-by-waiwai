@@ -468,6 +468,13 @@ form ใช้ React Hook Form + Zod
 - RTL: stat card format ตัวเลข (`tabular-nums`, รูปแบบเดียวกันทั้งหน้า), checklist, ตาราง contacts
 - Integration: `reporting/ai-agent` คำนวณ rate ถูก และ filter tenant
 
+### ที่ทำจริง (2026-11-30)
+
+- ทำแล้ว: หน้า `/app/home` (OWNER/ADMIN, role อื่นถูกส่งไปหน้าแรกของตัวเอง) มี stat 4 ช่อง, กราฟ AI ปิดเอง vs ส่งต่อคน, เหตุผลที่ส่งต่อ, checklist ตั้งค่า และ usage, หน้า `/app/contacts` (ค้นหา, เลื่อนหน้า) และ `/app/contacts/[id]` (แก้เบอร์ อีเมล บันทึก และ `attributes`, ดูประวัติแชท)
+- หน้าแรกของ OWNER/ADMIN เปลี่ยนเป็น `/app/home` และเพิ่มเมนู หน้าแรก กับ ลูกค้า
+- แก้ backend เพิ่มเติม (อ่านอย่างเดียว ไม่ต้องมี AuditAction): `/reporting/ai-agent` เพิ่ม `daily`, `GET /customers` เพิ่ม `conversation_count` / `last_message_at` / `handler`, `GET /customers/:id` เพิ่ม `conversations`
+- ต่างจากแผน: Contacts ยังไม่มี filter tag เพราะ API ยังไม่รองรับ, "รอคน" นับจาก `view=handoff` สูงสุด 50 (เกินกว่านั้นแสดง `50+`), กราฟรายวันแบ่งวันตาม UTC เหมือน `/reporting/charts`
+
 ---
 
 ## 8. Phase E — Super Owner Console
