@@ -279,13 +279,13 @@ export function ScenarioManager() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[#ECEBFF] bg-[#F8F7FF] p-4 text-sm text-[#4636D7]">
+      <div className="rounded-xl border border-border bg-primary-soft p-4 text-sm text-primary">
         <div className="flex items-start gap-2">
           <GitBranch size={16} className="mt-0.5 shrink-0" />
           <div className="space-y-1">
             <p className="font-semibold">{t.scenarioEngineTitle}</p>
-            <p className="text-[#5B54A8]">{t.scenarioEngineHint}</p>
-            <p className="text-[#5B54A8]">{t.scenarioPlaceholderHint}</p>
+            <p className="text-primary">{t.scenarioEngineHint}</p>
+            <p className="text-primary">{t.scenarioPlaceholderHint}</p>
           </div>
         </div>
       </div>
@@ -297,14 +297,14 @@ export function ScenarioManager() {
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Label htmlFor="scenario-channel-filter" className="text-sm font-medium text-[#16182B]">
+        <Label htmlFor="scenario-channel-filter" className="text-sm font-medium text-foreground">
           {t.channelScope}
         </Label>
         <select
           id="scenario-channel-filter"
           value={selectedChannelId}
           onChange={(event) => setSelectedChannelId(event.target.value)}
-          className="rounded-lg border border-[#DEDDE6] bg-white px-3 py-2 text-sm"
+          className="rounded-lg border border-border bg-white px-3 py-2 text-sm"
         >
           <option value="all">{t.allChannels}</option>
           {channels.map((channel) => (
@@ -316,9 +316,9 @@ export function ScenarioManager() {
       </div>
 
       {canEdit ? (
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-[#DEDDE6] p-4">
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-border p-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-[#16182B]">
+            <h3 className="font-semibold text-foreground">
               {editingId ? t.editScenario : t.newScenario}
             </h3>
             {editingId ? (
@@ -380,7 +380,7 @@ export function ScenarioManager() {
                 name="lineChannelId"
                 value={form.lineChannelId}
                 onChange={updateFormField}
-                className="w-full rounded-lg border border-[#DEDDE6] bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               >
                 <option value="">{t.allChannels}</option>
                 {channels.map((channel) => (
@@ -427,7 +427,7 @@ export function ScenarioManager() {
               onChange={updateFormField}
               required
               rows={4}
-              className="w-full rounded-lg border border-[#DEDDE6] bg-white px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               placeholder="ถามเรื่องราคา → แจ้งช่วงราคา + ขอเบอร์ติดต่อ"
             />
           </div>
@@ -450,7 +450,7 @@ export function ScenarioManager() {
                 name="actionAssignMemberId"
                 value={form.actionAssignMemberId}
                 onChange={updateFormField}
-                className="w-full rounded-lg border border-[#DEDDE6] bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               >
                 <option value="">{t.noAutoAssign}</option>
                 {members.map((member) => (
@@ -470,7 +470,7 @@ export function ScenarioManager() {
                 name="actionSetPriority"
                 value={form.actionSetPriority}
                 onChange={updateFormField}
-                className="w-full rounded-lg border border-[#DEDDE6] bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               >
                 <option value="">{t.noChange}</option>
                 <option value="LOW">LOW</option>
@@ -479,7 +479,7 @@ export function ScenarioManager() {
                 <option value="URGENT">URGENT</option>
               </select>
             </div>
-            <label className="flex items-center gap-2 pt-7 text-sm text-[#16182B]">
+            <label className="flex items-center gap-2 pt-7 text-sm text-foreground">
               <input
                 type="checkbox"
                 name="actionEscalate"
@@ -490,7 +490,7 @@ export function ScenarioManager() {
             </label>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-[#16182B]">
+          <label className="flex items-center gap-2 text-sm text-foreground">
             <input
               type="checkbox"
               name="isEnabled"
@@ -505,38 +505,38 @@ export function ScenarioManager() {
           </Button>
         </form>
       ) : (
-        <p className="text-sm text-[#767A8C]">{t.onlyOwnerAdminScenarios}</p>
+        <p className="text-sm text-muted-foreground">{t.onlyOwnerAdminScenarios}</p>
       )}
 
       <div className="space-y-3">
-        <h3 className="font-semibold text-[#16182B]">
+        <h3 className="font-semibold text-foreground">
           {t.scenarioCount} ({sortedScenarios.length})
         </h3>
         {isLoading ? (
-          <p className="text-sm text-[#767A8C]">{t.loading}</p>
+          <p className="text-sm text-muted-foreground">{t.loading}</p>
         ) : sortedScenarios.length === 0 ? (
-          <p className="text-sm text-[#767A8C]">{t.noScenariosYet}</p>
+          <p className="text-sm text-muted-foreground">{t.noScenariosYet}</p>
         ) : (
           sortedScenarios.map((scenario) => (
             <div
               key={scenario.id}
-              className="rounded-xl border border-[#DEDDE6] bg-white p-4 shadow-sm"
+              className="rounded-xl border border-border bg-white p-4 shadow-sm"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-semibold text-[#16182B]">{scenario.name}</h4>
-                    <span className="rounded-full bg-[#ECEBFF] px-2 py-0.5 text-xs font-medium text-[#4636D7]">
+                    <h4 className="font-semibold text-foreground">{scenario.name}</h4>
+                    <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">
                       {t.priorityBadge} {scenario.priority}
                     </span>
                     {!scenario.isEnabled ? (
-                      <span className="rounded-full bg-[#F6F5FA] px-2 py-0.5 text-xs text-[#767A8C]">
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
                         {t.disabled}
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-sm text-[#767A8C] line-clamp-2">{scenario.instructions}</p>
-                  <div className="flex flex-wrap gap-2 text-xs text-[#767A8C]">
+                  <p className="text-sm text-muted-foreground line-clamp-2">{scenario.instructions}</p>
+                  <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                     {scenario.triggerKeywords.length > 0 ? (
                       <span>{t.keywordsBadge}: {scenario.triggerKeywords.join(", ")}</span>
                     ) : null}

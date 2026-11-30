@@ -535,13 +535,13 @@ export function ReplyComposer({
             <button
               type="button"
               className={[
-                "inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-md transition-all duration-200 hover:from-violet-600 hover:to-indigo-700 disabled:from-slate-300 disabled:to-slate-400 disabled:opacity-60 disabled:shadow-none",
+                "inline-flex h-9 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white shadow-md transition-colors duration-200 hover:bg-primary-hover disabled:bg-muted-light disabled:opacity-60 disabled:shadow-none",
                 rateLimitLock ? "cursor-not-allowed" : ""
               ].join(" ")}
               disabled={!conversationId || isSending || isGeneratingSuggestion || rateLimitLock}
               onClick={() => handleAiSuggest("generate")}
             >
-              <span>{isGeneratingSuggestion ? "⏳ กำลังคิด..." : rateLimitLock ? `⏳ รอ ${rateLimitCountdown} วินาที` : "✨ AI ร่างคำตอบ"}</span>
+              <span>{isGeneratingSuggestion ? "กำลังคิด" : rateLimitLock ? `รอ ${rateLimitCountdown} วินาที` : "AI ร่างคำตอบ"}</span>
             </button>
           )}
           <span className="hidden shrink-0 sm:inline">{t.enterSends}</span>
@@ -564,26 +564,26 @@ export function ReplyComposer({
         ) : null}
         {suggestionId && confidence !== null && confidenceThreshold !== null && confidence < confidenceThreshold && (
           <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs font-medium text-amber-900 shadow-sm">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">⚠️</span>
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">!</span>
             <span>{t.aiComposerConfidenceLowWarning}</span>
           </div>
         )}
         {knowledgeCitations.length > 0 ? (
-          <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-xs text-indigo-900">
+          <div className="rounded-xl border border-border bg-primary-soft p-3 text-xs text-foreground">
             <p className="mb-2 font-semibold">{t.knowledgeCitationsTitle}</p>
             <ul className="flex flex-wrap gap-2">
               {knowledgeCitations.map((citation, index) => (
                 <li
                   key={`${citation.type}-${citation.title}-${index}`}
-                  className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5"
+                  className="rounded-lg border border-border bg-white px-2.5 py-1.5"
                   title={citation.excerpt}
                 >
-                  <span className="font-semibold text-indigo-700">
+                  <span className="font-semibold text-primary">
                     {citation.type === "article" ? t.sourceArticle : t.sourceDocument}:
                   </span>{" "}
                   {citation.title}
                   {typeof citation.score === "number" ? (
-                    <span className="ml-1 text-indigo-500">({Math.round(citation.score * 100)}%)</span>
+                    <span className="ml-1 text-primary">({Math.round(citation.score * 100)}%)</span>
                   ) : null}
                 </li>
               ))}
@@ -591,12 +591,12 @@ export function ReplyComposer({
           </div>
         ) : null}
         {(suggestionId || text.trim().length > 0) && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-purple-50 p-3 border border-purple-100 text-xs font-semibold text-purple-700">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-primary-soft p-3 border border-border text-xs font-semibold text-primary">
             <span className="mr-1">{t.toneRefineHeader}</span>
             {confidence !== null && (
               <div
                 className={[
-                  "flex items-center gap-1.5 rounded-lg px-2.5 py-1 border select-none transition-all duration-200 text-[10px] sm:text-xs",
+                  "flex items-center gap-1.5 rounded-lg px-2.5 py-1 border select-none transition-colors duration-200 text-[10px] sm:text-xs",
                   confidenceThreshold !== null && confidence >= confidenceThreshold
                     ? "bg-emerald-50 border-emerald-200 text-emerald-700 shadow-sm"
                     : "bg-amber-50 border-amber-200 text-amber-700 shadow-sm animate-pulse"
@@ -621,7 +621,7 @@ export function ReplyComposer({
             )}
             <button
               type="button"
-              className="rounded-lg bg-white px-2.5 py-1.5 border border-purple-200 hover:bg-purple-100 transition-colors"
+              className="rounded-lg bg-white px-2.5 py-1.5 border border-border hover:bg-primary-soft transition-colors"
               onClick={() => handleAiSuggest("rewrite")}
               disabled={isGeneratingSuggestion || rateLimitLock}
             >
@@ -629,7 +629,7 @@ export function ReplyComposer({
             </button>
             <button
               type="button"
-              className="rounded-lg bg-white px-2.5 py-1.5 border border-purple-200 hover:bg-purple-100 transition-colors"
+              className="rounded-lg bg-white px-2.5 py-1.5 border border-border hover:bg-primary-soft transition-colors"
               onClick={() => handleAiSuggest("shorter")}
               disabled={isGeneratingSuggestion || rateLimitLock}
             >
@@ -637,7 +637,7 @@ export function ReplyComposer({
             </button>
             <button
               type="button"
-              className="rounded-lg bg-white px-2.5 py-1.5 border border-purple-200 hover:bg-purple-100 transition-colors"
+              className="rounded-lg bg-white px-2.5 py-1.5 border border-border hover:bg-primary-soft transition-colors"
               onClick={() => handleAiSuggest("polite")}
               disabled={isGeneratingSuggestion || rateLimitLock}
             >
@@ -645,7 +645,7 @@ export function ReplyComposer({
             </button>
             <button
               type="button"
-              className="rounded-lg bg-white px-2.5 py-1.5 border border-purple-200 hover:bg-purple-100 transition-colors"
+              className="rounded-lg bg-white px-2.5 py-1.5 border border-border hover:bg-primary-soft transition-colors"
               onClick={() => handleAiSuggest("friendly")}
               disabled={isGeneratingSuggestion || rateLimitLock}
             >
@@ -661,7 +661,7 @@ export function ReplyComposer({
                 {t.dismissBtn}
               </button>
             )}
-            <span className="text-purple-400 font-normal ml-2 sm:ml-4 select-none">
+            <span className="text-muted-light font-normal ml-2 sm:ml-4 select-none">
               {t.aiCreditCostHint}
             </span>
           </div>
@@ -696,7 +696,7 @@ export function ReplyComposer({
               ref={textareaRef}
               id="reply-text"
               aria-label="Reply text"
-              className="min-h-14 flex-1 resize-none rounded-[14px] border-2 border-[#C9C7D1] bg-[#F7F6FB] px-5 py-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-primary sm:min-h-16 w-full"
+              className="min-h-14 flex-1 resize-none rounded-[14px] border-2 border-border bg-surface px-5 py-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-primary sm:min-h-16 w-full"
               disabled={!conversationId || isSending}
               maxLength={5000}
               onChange={(event) => {
@@ -716,7 +716,7 @@ export function ReplyComposer({
           <div className="flex items-end gap-2">
             <Button
               aria-label="Send reply"
-              className="min-h-14 gap-2 self-stretch rounded-[14px] px-6 text-base font-bold sm:self-end"
+              className="min-h-14 gap-2 self-stretch rounded-[14px] px-6 text-base font-semibold sm:self-end"
               disabled={!canSend}
               type="submit"
             >

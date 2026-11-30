@@ -51,7 +51,7 @@ export function ConversationList({
           </button>
         </div>
         <div 
-          className={`transition-all duration-300 ease-in-out overflow-hidden ${
+          className={`transition-colors duration-300 ease-in-out overflow-hidden ${
             isSearchOpen ? "max-h-[60px] opacity-100 mb-4" : "max-h-0 opacity-0 pointer-events-none mb-0"
           }`}
         >
@@ -63,7 +63,7 @@ export function ConversationList({
               className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
             <input
-              className="h-12 w-full rounded-[14px] border border-[#D8D6E0] bg-[#F7F6FB] pl-11 pr-4 text-sm font-medium outline-none placeholder:text-[#9A9DB0] focus:border-primary focus:bg-white transition-colors"
+              className="h-12 w-full rounded-[14px] border border-[#D8D6E0] bg-surface pl-11 pr-4 text-sm font-medium outline-none placeholder:text-muted-light focus:border-primary focus:bg-white transition-colors"
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="ค้นหาแชท..."
               value={searchValue}

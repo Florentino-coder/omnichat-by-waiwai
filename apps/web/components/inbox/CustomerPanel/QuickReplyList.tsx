@@ -27,7 +27,7 @@ export function QuickReplyList({
     <div>
       {!hideHeader && (
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-base font-semibold text-[#6B6D7A]">Quick Reply</p>
+          <p className="text-base font-semibold text-muted-foreground">Quick Reply</p>
           <button
             className={[
               "flex h-7 w-16 items-center rounded-full px-1 transition-colors",
@@ -49,7 +49,7 @@ export function QuickReplyList({
           <button
             key={reply.id}
             aria-label={`Add ${reply.title.replace(" : Quick Reply ", " Quick Reply ")}`}
-            className="rounded-xl border border-[#DAD8E1] bg-[#F7F6FB] px-4 py-3 text-left transition hover:border-primary disabled:opacity-60"
+            className="rounded-xl border border-[#DAD8E1] bg-surface px-4 py-3 text-left transition hover:border-primary disabled:opacity-60"
             disabled={disabled}
             onClick={() => onSelect(reply.id)}
             type="button"

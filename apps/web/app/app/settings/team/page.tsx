@@ -335,7 +335,7 @@ export default function TeamSettingsPage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <Card className="p-5 h-fit">
             <div className="mb-4 flex items-center gap-2">
-              <UserCog size={18} aria-hidden="true" className="text-indigo-600" />
+              <UserCog size={18} aria-hidden="true" className="text-primary" />
               <h2 className="font-heading text-base font-medium text-foreground">{t.members}</h2>
             </div>
             <div className="divide-y divide-border">
@@ -399,9 +399,9 @@ export default function TeamSettingsPage() {
             </div>
           </Card>
 
-          <Card className="p-5 border border-indigo-500/10 shadow-sm bg-white h-fit">
+          <Card className="p-5 border border-border shadow-sm bg-white h-fit">
             <div className="mb-4 flex items-center gap-2">
-              <MailPlus size={18} aria-hidden="true" className="text-indigo-600" />
+              <MailPlus size={18} aria-hidden="true" className="text-primary" />
               <h2 className="font-heading text-base font-medium text-foreground">{t.invite}</h2>
             </div>
             <form className="grid gap-3" onSubmit={(event) => void sendInvite(event)}>
@@ -429,14 +429,14 @@ export default function TeamSettingsPage() {
                   ))}
                 </select>
               </div>
-              <Button disabled={isSubmittingInvite || !selectedWorkspaceId} type="submit" className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-md shadow-indigo-600/20">
+              <Button disabled={isSubmittingInvite || !selectedWorkspaceId} type="submit" className="bg-primary hover:bg-primary-hover text-white font-medium shadow-md">
                 {t.createInviteLink}
               </Button>
             </form>
 
             <div className="mt-6">
               <div className="mb-3 flex items-center gap-2">
-                <Shield size={16} aria-hidden="true" className="text-indigo-600" />
+                <Shield size={16} aria-hidden="true" className="text-primary" />
                 <h3 className="text-sm font-medium text-foreground">{t.pendingInvitations}</h3>
               </div>
               <div className="grid gap-2">

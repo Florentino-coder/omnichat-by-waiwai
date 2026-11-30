@@ -71,14 +71,14 @@ export function ChatHeader({
             <h2 id="thread-heading" className="truncate text-base md:text-xl font-semibold">{customerName}</h2>
             {handlerBadge}
             <span
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F0F0F5] px-2 py-0.5 md:px-3 md:py-1 text-[11px] md:text-sm font-semibold text-muted-foreground"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 md:px-3 md:py-1 text-[11px] md:text-sm font-semibold text-muted-foreground"
             >
               <span className="h-1.5 w-1.5 md:h-2 md:w-2 rounded-full" style={{ backgroundColor: config.dot }} />
               {config.text}
               {statusElapsed ? ` · ${statusElapsed}` : ""}
             </span>
             {aiAutoReplyBadge ? (
-              <span className="inline-flex shrink-0 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] md:text-xs font-semibold text-violet-700">
+              <span className="inline-flex shrink-0 rounded-full border border-border bg-primary-soft px-2 py-0.5 text-[11px] md:text-xs font-semibold text-primary">
                 {aiAutoReplyBadge}
               </span>
             ) : null}
@@ -113,7 +113,7 @@ export function ChatHeader({
               ? `Quick reply (${quickReplyHotkeyHint})`
               : "Quick reply"
           }
-          className="hidden min-h-14 items-center gap-2 rounded-xl border-2 border-[#D6D4DD] bg-white px-4 py-2 text-sm font-semibold text-[#585B68] hover:bg-secondary disabled:opacity-60 sm:inline-flex"
+          className="hidden min-h-14 items-center gap-2 rounded-xl border-2 border-border bg-white px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-secondary disabled:opacity-60 sm:inline-flex"
           disabled={disableActions || disableQuickReply}
           onClick={onQuickReply}
         >
@@ -123,7 +123,7 @@ export function ChatHeader({
         <div className="relative">
           <button
             aria-label="Change conversation status"
-            className="inline-flex min-h-10 w-10 md:w-auto md:min-h-14 items-center justify-center gap-1.5 md:gap-2 rounded-lg md:rounded-xl border-2 border-[#20A77A] bg-[#EFFFF8] px-2.5 md:px-4 py-1.5 md:py-2 text-xs md:text-sm font-bold text-[#08704F] disabled:opacity-60"
+            className="inline-flex min-h-10 w-10 md:w-auto md:min-h-14 items-center justify-center gap-1.5 md:gap-2 rounded-lg md:rounded-xl border-2 border-[#20A77A] bg-[#EFFFF8] px-2.5 md:px-4 py-1.5 md:py-2 text-xs md:text-sm font-semibold text-[#08704F] disabled:opacity-60"
             disabled={disableActions || disableStatus}
             onClick={toggleStatusMenu}
             type="button"
@@ -160,7 +160,7 @@ export function ChatHeader({
         </button>
         <button
           aria-label="Close conversation"
-          className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-lg md:rounded-xl border border-[#D6D4DD] bg-white text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+          className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-lg md:rounded-xl border border-border bg-white text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
           onClick={onClose}
           type="button"
         >
@@ -196,7 +196,7 @@ function priorityButtonClass(priority: Priority): string {
   if (priority === "LOW") {
     return `${base} border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100`;
   }
-  return `${base} border-[#D6D4DD] bg-white text-[#585B68] hover:bg-secondary`;
+  return `${base} border-border bg-white text-muted-foreground hover:bg-secondary`;
 }
 
 function statusActionLabel(status: StatusAction): string {

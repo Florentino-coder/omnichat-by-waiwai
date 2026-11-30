@@ -300,19 +300,19 @@ export default function BroadcastPage() {
 
   if (role === null || (role !== "OWNER" && role !== "ADMIN")) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#F7F7FA]">
-        <Loader2 className="animate-spin text-[#4636D7]" size={32} />
+      <div className="flex h-screen items-center justify-center bg-surface">
+        <Loader2 className="animate-spin text-primary" size={32} />
       </div>
     );
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-[#F7F7FA] p-4 sm:p-6 md:p-8">
+    <div className="h-full overflow-y-auto bg-surface p-4 sm:p-6 md:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header */}
-        <div className="flex flex-col gap-1.5 border-b border-[#DEDDE6]/60 pb-5">
+        <div className="flex flex-col gap-1.5 border-b border-border pb-5">
           <div className="flex items-center gap-3">
-            <h1 className="font-heading text-3xl font-semibold tracking-tight text-[#16182B]">
+            <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">
               {locale === "th" ? "ระบบบรอดแคสต์ (Broadcast)" : "Broadcast System"}
             </h1>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] px-3 py-1 text-xs font-semibold text-[#2E7D32]">
@@ -320,7 +320,7 @@ export default function BroadcastPage() {
               LINE OA API
             </div>
           </div>
-          <p className="text-sm text-[#767A8C]">
+          <p className="text-sm text-muted-foreground">
             {locale === "th"
               ? "ส่งข้อความข่าวสารหรือโปรโมชั่นหาลูกค้าจำนวนมากพร้อมกัน หรือตั้งเวลาส่งล่วงหน้า"
               : "Send messages or promotions to multiple customers at once or schedule them for later."}
@@ -329,7 +329,7 @@ export default function BroadcastPage() {
 
         {isLoading ? (
           <div className="flex h-64 items-center justify-center">
-            <Loader2 className="animate-spin text-[#4f46e5]" size={32} />
+            <Loader2 className="animate-spin text-primary" size={32} />
           </div>
         ) : channels.length === 0 ? (
           <Card className="p-8 text-center">
@@ -350,9 +350,9 @@ export default function BroadcastPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Form Column */}
             <div className="lg:col-span-1 space-y-6">
-              <Card className="p-5 bg-white border border-[#DEDDE6]/60 shadow-sm rounded-xl">
-                <h2 className="text-lg font-semibold text-[#16182B] mb-4 flex items-center gap-2">
-                  <Send size={18} className="text-[#4f46e5]" />
+              <Card className="p-5 bg-white border border-border shadow-sm rounded-xl">
+                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                  <Send size={18} className="text-primary" />
                   {locale === "th" ? "สร้างแคมเปญใหม่" : "Create New Campaign"}
                 </h2>
 
@@ -364,7 +364,7 @@ export default function BroadcastPage() {
                     </Label>
                     <select
                       id="channel"
-                      className="flex h-10 w-full rounded-md border border-[#DEDDE6] bg-white px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="flex h-10 w-full rounded-md border border-border bg-white px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       value={selectedChannelId}
                       onChange={(e) => setSelectedChannelId(e.target.value)}
                     >
@@ -383,10 +383,10 @@ export default function BroadcastPage() {
                       <button
                         type="button"
                         onClick={() => setType("BROADCAST")}
-                        className={`flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg border transition-all ${
+                        className={`flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg border transition-colors ${
                           type === "BROADCAST"
-                            ? "bg-[#ECEBFF] text-[#4636D7] border-[#4636D7]"
-                            : "bg-white text-muted-foreground border-[#DEDDE6] hover:bg-secondary"
+                            ? "bg-primary-soft text-primary border-primary"
+                            : "bg-white text-muted-foreground border-border hover:bg-secondary"
                         }`}
                       >
                         <Megaphone size={14} />
@@ -395,10 +395,10 @@ export default function BroadcastPage() {
                       <button
                         type="button"
                         onClick={() => setType("MULTICAST")}
-                        className={`flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg border transition-all ${
+                        className={`flex items-center justify-center gap-1.5 py-2 px-3 text-sm font-medium rounded-lg border transition-colors ${
                           type === "MULTICAST"
-                            ? "bg-[#ECEBFF] text-[#4636D7] border-[#4636D7]"
-                            : "bg-white text-muted-foreground border-[#DEDDE6] hover:bg-secondary"
+                            ? "bg-primary-soft text-primary border-primary"
+                            : "bg-white text-muted-foreground border-border hover:bg-secondary"
                         }`}
                       >
                         <Users size={14} />
@@ -416,7 +416,7 @@ export default function BroadcastPage() {
                       <textarea
                         id="userIds"
                         placeholder="U4af4980021..., U6bf4980022..."
-                        className="flex min-h-[80px] w-full rounded-md border border-[#DEDDE6] bg-white px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f46e5]"
+                        className="flex min-h-[80px] w-full rounded-md border border-border bg-white px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         value={multicastUserIds}
                         onChange={(e) => setMulticastUserIds(e.target.value)}
                         required
@@ -434,7 +434,7 @@ export default function BroadcastPage() {
                     <textarea
                       id="text"
                       placeholder={locale === "th" ? "พิมพ์ข้อความที่ต้องการส่ง..." : "Type broadcast message here..."}
-                      className="flex min-h-[100px] w-full rounded-md border border-[#DEDDE6] bg-white px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f46e5]"
+                      className="flex min-h-[100px] w-full rounded-md border border-border bg-white px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       value={text}
                       onChange={(e) => setText(e.target.value)}
                     />
@@ -460,7 +460,7 @@ export default function BroadcastPage() {
                     <input
                       id="schedule"
                       type="checkbox"
-                      className="h-4 w-4 rounded border-gray-300 text-[#4f46e5] focus:ring-[#4f46e5]"
+                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-[#4f46e5]"
                       checked={isScheduled}
                       onChange={(e) => setIsScheduled(e.target.checked)}
                     />
@@ -491,7 +491,7 @@ export default function BroadcastPage() {
 
                   {/* Date & Time (Only if scheduled) */}
                   {isScheduled && (
-                    <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-lg border border-[#DEDDE6]/50">
+                    <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-lg border border-border">
                       <div className="space-y-1.5">
                         <Label htmlFor="date" className="text-xs">
                           <Calendar size={12} className="inline mr-1" />
@@ -539,7 +539,7 @@ export default function BroadcastPage() {
                   <Button
                     type="submit"
                     disabled={isSending}
-                    className="w-full bg-[#4636D7] hover:bg-[#3b2dbb] text-white flex items-center justify-center gap-2 py-2.5"
+                    className="w-full bg-primary hover:bg-[#3b2dbb] text-white flex items-center justify-center gap-2 py-2.5"
                   >
                     {isSending ? (
                       <Loader2 className="animate-spin" size={16} />
@@ -556,9 +556,9 @@ export default function BroadcastPage() {
 
             {/* History Column */}
             <div className="lg:col-span-2 space-y-6">
-              <Card className="p-5 bg-white border border-[#DEDDE6]/60 shadow-sm rounded-xl h-full flex flex-col">
-                <h2 className="text-lg font-semibold text-[#16182B] mb-4 flex items-center gap-2 shrink-0">
-                  <FileText size={18} className="text-[#4f46e5]" />
+              <Card className="p-5 bg-white border border-border shadow-sm rounded-xl h-full flex flex-col">
+                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2 shrink-0">
+                  <FileText size={18} className="text-primary" />
                   {locale === "th" ? "ประวัติการส่งและแคมเปญตั้งเวลา" : "Campaign & Broadcast History"}
                   {selectedChannel && (
                     <Badge variant="muted" className="ml-2 font-normal">
@@ -578,7 +578,7 @@ export default function BroadcastPage() {
                   ) : (
                     <table className="w-full border-collapse text-left text-sm">
                       <thead>
-                        <tr className="border-b border-[#DEDDE6]/60 text-xs font-semibold text-[#767A8C] uppercase tracking-wider">
+                        <tr className="border-b border-border text-xs font-semibold text-muted-foregroundr">
                           <th className="pb-3 pr-4">{locale === "th" ? "ประเภท" : "Type"}</th>
                           <th className="pb-3 px-4">{locale === "th" ? "ข้อความ / เนื้อหา" : "Content"}</th>
                           <th className="pb-3 px-4">{locale === "th" ? "สถานะ" : "Status"}</th>
@@ -587,7 +587,7 @@ export default function BroadcastPage() {
                           <th className="pb-3 pl-4">{locale === "th" ? "จัดการ" : "Actions"}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#DEDDE6]/40 text-[#16182B]">
+                      <tbody className="divide-y divide-[#DEDDE6]/40 text-foreground">
                         {jobs.map((job) => {
                           const msgs = getJobMessageList(job);
                           const txtMsg = msgs.find((message) => message.type === "text");
@@ -598,7 +598,7 @@ export default function BroadcastPage() {
                           return (
                             <tr key={job.id} className="hover:bg-slate-50/50">
                               <td className="py-4 pr-4 align-top font-semibold">
-                                <span className={job.type === "BROADCAST" ? "text-blue-600" : "text-purple-600"}>
+                                <span className={job.type === "BROADCAST" ? "text-blue-600" : "text-primary"}>
                                   {job.type}
                                 </span>
                               </td>
@@ -610,7 +610,7 @@ export default function BroadcastPage() {
                                     </p>
                                   )}
                                   {hasImage && (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#4f46e5] bg-[#ECEBFF] px-2 py-0.5 rounded-full">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary bg-primary-soft px-2 py-0.5 rounded-full">
                                       <ImageIcon size={10} />
                                       {locale === "th" ? "มีรูปภาพ" : "Has image"}
                                     </span>

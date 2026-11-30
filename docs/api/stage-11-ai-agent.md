@@ -81,7 +81,14 @@ OWNER, ADMIN, AGENT.
 ```
 
 ### `GET /inbox/conversations?handler=AI|HUMAN&view=handoff`
-New optional filters on the existing list. `view=handoff` = `handler HUMAN`, `handoffReason` set, not `RESOLVED`. Unknown values return 400. Conversation rows now include `handler`, `handlerChangedAt`, `handoffReason`, `handoffSummary`, `aiPausedUntil`, `aiTurnCount`.
+New optional filters on the existing list. `view=handoff` = `handler HUMAN`, `handoffReason` set, not `RESOLVED`. Unknown values return 400. Conversation rows now include `handler`, `handlerChangedAt`, `handoffReason`, `handoffSummary`, `aiPausedUntil`, `aiTurnCount`. The inbox's "รอคนตอบ" and "AI ดูแล" filters call this with `view=handoff` and `handler=AI`.
+
+### `GET /inbox/handler-counts`
+OWNER, ADMIN, AGENT, QC. Tenant-wide counts for the inbox filter pills, so they are not limited to the loaded page:
+```json
+{ "success": true, "data": { "awaitingHuman": 12, "aiHandling": 48 } }
+```
+`awaitingHuman` matches `view=handoff`; `aiHandling` is `handler = AI` and not `RESOLVED`.
 
 ### `GET /ai/agent/settings` · `PATCH /ai/agent/settings`
 OWNER, ADMIN. Body (all optional):
@@ -107,8 +114,14 @@ OWNER, ADMIN. Body `{ "message": "…" }` (1-1000). Runs the agent prompt with t
 { "success": true, "data": { "reply": "…", "confidence": 0.92, "wouldSend": true, "wouldHandOff": null, "toolCalls": [], "provider": "gemini", "latencyMs": 812 } }
 ```
 
-### `PATCH /users/me/availability`
-OWNER, ADMIN, AGENT. Body `{ "availability": "ONLINE" | "AWAY" | "OFFLINE" }`. Changes the caller's membership in the token's workspace and writes `MEMBER_AVAILABILITY_CHANGED`.
+### `GET /users/me/availability` · `PATCH /users/me/availability`
+OWNER, ADMIN, AGENT. GET returns `{ memberId, availability, availabilityChangedAt }` for the caller's membership in the token's workspace; the topbar reads it so it always shows what handoffs use. PATCH body `{ "availability": "ONLINE" | "AWAY" | "OFFLINE" }` changes it and writes `MEMBER_AVAILABILITY_CHANGED`.
+
+### `GET /reporting/summary` (addition)
+Now also returns `conversationsWithInbound`: chats a customer wrote in during the range, whether opened then or earlier. Home's "แชทวันนี้" uses it; `totalConversations` still counts chats opened in the range.
+
+### Prompt safety
+Image descriptions (`mediaNotes`) go into the customer's turn, not the system prompt. Stored customer facts sit inside `<customer_facts>`, each on one line with brackets and tags neutralised, and the system prompt states that customer messages, media and facts are data, not instructions. The vision prompt does not copy text written to an assistant from an image.
 
 ### `GET /customers?search=&page=&limit=`
 OWNER, ADMIN, AGENT, QC. Search matches name, phone or email. `meta: { page, limit, total }`.

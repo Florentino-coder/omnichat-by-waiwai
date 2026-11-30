@@ -330,6 +330,25 @@ export class InboxService {
     }));
   }
 
+  /** Stage 11: inbox filter counts across every conversation, not just the loaded page. */
+  async countByHandler(tenantId: string): Promise<{ awaitingHuman: number; aiHandling: number }> {
+    const [awaitingHuman, aiHandling] = await Promise.all([
+      this.prisma.conversation.count({
+        where: {
+          tenantId,
+          deletedAt: null,
+          handler: ConversationHandler.HUMAN,
+          handoffReason: { not: null },
+          status: { not: "RESOLVED" }
+        }
+      }),
+      this.prisma.conversation.count({
+        where: { tenantId, deletedAt: null, handler: ConversationHandler.AI, status: { not: "RESOLVED" } }
+      })
+    ]);
+    return { awaitingHuman, aiHandling };
+  }
+
   async countEscalatedConversations(tenantId: string): Promise<{ count: number }> {
     const count = await this.prisma.conversation.count({
       where: {

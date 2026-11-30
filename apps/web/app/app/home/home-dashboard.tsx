@@ -139,10 +139,10 @@ export function HomeDashboard({
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard
             label={th ? "แชทวันนี้" : "Chats today"}
-            value={formatCount(data?.todaySummary?.totalConversations)}
+            value={formatCount(chatsToday(data?.todaySummary))}
             change={countChange(
-              data?.todaySummary?.totalConversations,
-              data?.yesterdaySummary?.totalConversations,
+              chatsToday(data?.todaySummary),
+              chatsToday(data?.yesterdaySummary),
               th ? "vs เมื่อวาน" : "vs yesterday"
             )}
           />
@@ -178,6 +178,11 @@ export function HomeDashboard({
       </section>
     </div>
   );
+}
+
+/** Chats customers wrote in today; older APIs only know newly opened ones. */
+function chatsToday(summary: ReportingSummary | null | undefined): number | undefined {
+  return summary?.conversationsWithInbound ?? summary?.totalConversations;
 }
 
 function StatCard({

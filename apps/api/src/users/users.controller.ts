@@ -29,6 +29,14 @@ export class UsersController {
     return this.usersService.updateMe(ctx.sub, ctx.tenantId, dto);
   }
 
+  /** Stage 11: read back the stored status so the topbar matches what handoffs use. */
+  @Get("me/availability")
+  @UseGuards(RolesGuard)
+  @Roles(Role.OWNER, Role.ADMIN, Role.AGENT)
+  getAvailability(@TenantCtx() ctx: JwtTenantPayload): Promise<MemberAvailabilityResult> {
+    return this.usersService.getAvailability(ctx);
+  }
+
   /** Stage 11: ONLINE agents receive AI handoffs (least busy first). */
   @Patch("me/availability")
   @UseGuards(RolesGuard)

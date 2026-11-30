@@ -74,6 +74,24 @@ export class UsersService {
     return this.getMe(userId, tenantId);
   }
 
+  /** The caller's availability in the token's workspace (what AI handoffs use). */
+  async getAvailability(
+    ctx: Pick<JwtTenantPayload, "sub" | "tenantId" | "workspaceId">
+  ): Promise<MemberAvailabilityResult> {
+    const member = await this.prisma.workspaceMember.findFirst({
+      where: { userId: ctx.sub, tenantId: ctx.tenantId, workspaceId: ctx.workspaceId, isActive: true },
+      select: { id: true, availability: true, availabilityChangedAt: true }
+    });
+    if (!member) {
+      throw new NotFoundException("Workspace membership not found");
+    }
+    return {
+      memberId: member.id,
+      availability: member.availability,
+      availabilityChangedAt: member.availabilityChangedAt
+    };
+  }
+
   async updateAvailability(
     ctx: Pick<JwtTenantPayload, "sub" | "tenantId" | "workspaceId">,
     availability: MemberAvailability

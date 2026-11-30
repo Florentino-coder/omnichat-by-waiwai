@@ -149,30 +149,30 @@ export default function AuditLogsPage() {
   if (isAuthLoading || !canView) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-[#4636D7]" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-[#F7F7FA] p-4 sm:p-6 md:p-8">
+    <div className="h-full overflow-y-auto bg-surface p-4 sm:p-6 md:p-8">
       <section className="mx-auto max-w-6xl space-y-6">
-        <div className="flex flex-col gap-4 border-b border-[#DEDDE6]/60 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <Link
               href="/app/settings"
-              className="inline-flex items-center gap-1 text-sm font-medium text-[#767A8C] hover:text-[#4636D7]"
+              className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-primary"
             >
               <ArrowLeft size={16} />
               {t.settingsTitle}
             </Link>
             <div className="flex items-center gap-3">
-              <ScrollText className="text-[#4636D7]" size={28} />
+              <ScrollText className="text-primary" size={28} />
               <div>
-                <h1 className="font-heading text-3xl font-semibold tracking-tight text-[#16182B]">
+                <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">
                   {t.auditLogsTitle}
                 </h1>
-                <p className="text-sm text-[#767A8C]">{t.auditLogsSubtitle}</p>
+                <p className="text-sm text-muted-foreground">{t.auditLogsSubtitle}</p>
               </div>
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function AuditLogsPage() {
           ) : null}
         </div>
 
-        <Card className="space-y-4 border-[#DEDDE6] p-4">
+        <Card className="space-y-4 border-border p-4">
           <div className="flex flex-wrap gap-4">
             <div className="space-y-1">
               <Label>{t.auditLogsRange}</Label>
@@ -199,8 +199,8 @@ export default function AuditLogsPage() {
                     }}
                     className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
                       range === value
-                        ? "bg-[#4636D7] text-white"
-                        : "bg-[#F6F5FA] text-[#767A8C] hover:bg-[#ECEBFF]"
+                        ? "bg-primary text-white"
+                        : "bg-secondary text-muted-foreground hover:bg-primary-soft"
                     }`}
                   >
                     {value === "7d" ? t.auditLogsRange7d : value === "30d" ? t.auditLogsRange30d : t.auditLogsRange90d}
@@ -217,7 +217,7 @@ export default function AuditLogsPage() {
                   setPage(1);
                   setCategory(event.target.value as AuditLogCategory | "");
                 }}
-                className="h-10 min-w-[200px] rounded-lg border border-[#DEDDE6] bg-white px-3 text-sm"
+                className="h-10 min-w-[200px] rounded-lg border border-border bg-white px-3 text-sm"
               >
                 <option value="">{t.auditLogsCategoryAll}</option>
                 {AUDIT_LOG_CATEGORIES.map((value) => (
@@ -234,17 +234,17 @@ export default function AuditLogsPage() {
           <Card className="border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</Card>
         ) : null}
 
-        <Card className="overflow-hidden border-[#DEDDE6]">
+        <Card className="overflow-hidden border-border">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-6 w-6 animate-spin text-[#4636D7]" />
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>
           ) : rows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#767A8C]">{t.auditLogsEmpty}</p>
+            <p className="p-8 text-center text-sm text-muted-foreground">{t.auditLogsEmpty}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-sm">
-                <thead className="bg-[#F6F5FA] text-xs uppercase tracking-wide text-[#767A8C]">
+                <thead className="bg-secondary text-xs text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">{t.auditLogsColTime}</th>
                     <th className="px-4 py-3">{t.auditLogsColActor}</th>
@@ -255,30 +255,30 @@ export default function AuditLogsPage() {
                 </thead>
                 <tbody>
                   {rows.map((row) => (
-                    <tr key={row.id} className="border-t border-[#DEDDE6]/80">
-                      <td className="whitespace-nowrap px-4 py-3 text-[#16182B]">
+                    <tr key={row.id} className="border-t border-border">
+                      <td className="whitespace-nowrap px-4 py-3 text-foreground">
                         {new Date(row.createdAt).toLocaleString(locale === "th" ? "th-TH" : "en-US")}
                       </td>
                       <td className="px-4 py-3">
                         {row.actor ? (
                           <div>
-                            <p className="font-medium text-[#16182B]">{row.actor.displayName}</p>
-                            <p className="text-xs text-[#767A8C]">{row.actor.email}</p>
+                            <p className="font-medium text-foreground">{row.actor.displayName}</p>
+                            <p className="text-xs text-muted-foreground">{row.actor.email}</p>
                           </div>
                         ) : (
                           <Badge variant="muted">{t.auditLogsSystemActor}</Badge>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-medium text-[#4636D7]">
+                      <td className="px-4 py-3 font-medium text-primary">
                         {formatAuditAction(row.action, locale)}
                       </td>
-                      <td className="px-4 py-3 text-[#767A8C]">
+                      <td className="px-4 py-3 text-muted-foreground">
                         {row.targetType ? `${row.targetType}` : "—"}
                         {row.targetId ? (
                           <p className="truncate text-xs">{row.targetId}</p>
                         ) : null}
                       </td>
-                      <td className="max-w-xs px-4 py-3 text-xs text-[#767A8C]">
+                      <td className="max-w-xs px-4 py-3 text-xs text-muted-foreground">
                         {summarizeMetadata(row.metadata) || "—"}
                       </td>
                     </tr>
@@ -290,7 +290,7 @@ export default function AuditLogsPage() {
         </Card>
 
         <div className="flex items-center justify-between">
-          <p className="text-sm text-[#767A8C]">
+          <p className="text-sm text-muted-foreground">
             {t.auditLogsPagination
               .replace("{{page}}", String(page))
               .replace("{{totalPages}}", String(totalPages))

@@ -142,8 +142,8 @@ export default function TenantSelectPage() {
     <section className="w-full space-y-5">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-medium text-[#16182B]">Select workspace</h1>
-          <p className="mt-1 text-sm text-[#767A8C]">
+          <h1 className="font-heading text-2xl font-medium text-foreground">Select workspace</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Choose active tenant workspace for this session.
           </p>
         </div>
@@ -167,16 +167,16 @@ export default function TenantSelectPage() {
       ) : null}
 
       {showCreateForm ? (
-        <Card className="p-5 border border-slate-200/60 bg-slate-50/50 text-[#16182B]">
+        <Card className="p-5 border border-slate-200/60 bg-slate-50/50 text-foreground">
           <form className="space-y-4" onSubmit={(event) => void handleCreateTenant(event)}>
             <div>
-              <h2 className="font-heading text-base font-medium text-[#16182B]">สร้างองค์กรใหม่</h2>
+              <h2 className="font-heading text-base font-medium text-foreground">สร้างองค์กรใหม่</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 สร้าง Tenant และ Workspace เริ่มต้นสำหรับจัดการแชทของคุณ
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="new-tenant-name" className="text-[#16182B]">ชื่อองค์กร / บริษัท</Label>
+              <Label htmlFor="new-tenant-name" className="text-foreground">ชื่อองค์กร / บริษัท</Label>
               <Input
                 id="new-tenant-name"
                 placeholder="เช่น Acme Corp หรือ ร้านป้าสมศรี"
@@ -185,7 +185,7 @@ export default function TenantSelectPage() {
                 required
               />
             </div>
-            <Button className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-md shadow-indigo-600/30 transition-all" type="submit" disabled={isCreatingTenant}>
+            <Button className="w-full bg-primary hover:bg-primary-hover text-white font-medium shadow-md transition-colors" type="submit" disabled={isCreatingTenant}>
               {isCreatingTenant ? "กำลังสร้าง..." : "สร้างและเริ่มใช้งาน"}
             </Button>
           </form>
@@ -203,20 +203,20 @@ export default function TenantSelectPage() {
           {memberships.map((membership) => (
             <Card
               key={membership.membershipId}
-              className="flex items-center justify-between gap-4 p-4 border border-slate-200 bg-slate-50/50 text-[#16182B]"
+              className="flex items-center justify-between gap-4 p-4 border border-slate-200 bg-slate-50/50 text-foreground"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-indigo-100 bg-indigo-50 text-indigo-600">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-primary-soft text-primary">
                   <Building2 size={18} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="truncate font-heading text-base font-medium text-[#16182B]">
+                    <h2 className="truncate font-heading text-base font-medium text-foreground">
                       {membership.tenantName}
                     </h2>
-                    <Badge variant="muted" className="bg-indigo-50 text-indigo-600 border border-indigo-100">{membership.role}</Badge>
+                    <Badge variant="muted" className="bg-primary-soft text-primary border border-border">{membership.role}</Badge>
                   </div>
-                  <p className="truncate text-sm text-[#767A8C]">
+                  <p className="truncate text-sm text-muted-foreground">
                     <span>{membership.workspaceName}</span>
                     {membership.isDefaultWorkspace ? " · Default" : ""}
                   </p>
@@ -228,7 +228,7 @@ export default function TenantSelectPage() {
                 onClick={() => void switchTenant(membership.workspaceId)}
                 size="sm"
                 type="button"
-                className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-md shadow-indigo-600/30 border-none transition-all"
+                className="bg-primary hover:bg-primary-hover text-white font-medium shadow-md border-none transition-colors"
               >
                 {selectedWorkspaceId === membership.workspaceId ? (
                   <CheckCircle2 size={14} aria-hidden="true" className="mr-1" />

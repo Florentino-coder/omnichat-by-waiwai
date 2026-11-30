@@ -55,8 +55,8 @@ function aiReport(rate: number, withAi: number, extra: Record<string, unknown> =
 
 function mockApi(overrides: Record<string, unknown> = {}) {
   const routes: Array<[RegExp, unknown]> = [
-    [/reporting\/summary\?from=2026-11-30/, { totalConversations: 184 }],
-    [/reporting\/summary\?from=2026-11-29/, { totalConversations: 169 }],
+    [/reporting\/summary\?from=2026-11-30/, { totalConversations: 20, conversationsWithInbound: 184 }],
+    [/reporting\/summary\?from=2026-11-29/, { totalConversations: 15, conversationsWithInbound: 169 }],
     [/reporting\/ai-agent\?from=2026-11-24/, aiReport(0.71, 60)],
     [/reporting\/ai-agent\?from=2026-11-17/, aiReport(0.67, 50)],
     [/reporting\/ai-agent\?from=2026-11-01/, aiReport(0.7, 200)],

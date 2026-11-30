@@ -52,6 +52,21 @@ describe("UsersService.updateAvailability", () => {
 
     await expect(create(null).service.updateAvailability(ctx, "ONLINE")).rejects.toThrow(NotFoundException);
   });
+
+  it("reads back the caller's stored availability in the token's workspace", async () => {
+    const changedAt = new Date("2026-11-30T03:00:00.000Z");
+    const { prisma, service } = create({ id: "m-1", availability: "ONLINE", availabilityChangedAt: changedAt });
+
+    await expect(service.getAvailability(ctx)).resolves.toEqual({
+      memberId: "m-1",
+      availability: "ONLINE",
+      availabilityChangedAt: changedAt
+    });
+    expect(prisma.workspaceMember.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: "user-1", tenantId: "t-1", workspaceId: "ws-1", isActive: true } })
+    );
+    await expect(create(null).service.getAvailability(ctx)).rejects.toThrow(NotFoundException);
+  });
 });
 
 describe("CustomersService list and attribute edits", () => {

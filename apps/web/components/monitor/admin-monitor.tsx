@@ -150,7 +150,7 @@ export default function AdminMonitor() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-900">Distributed Flow Tracing</h1>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-slate-900">Distributed Flow Tracing</h1>
           <p className="text-slate-500">Real-time latency profiling, bottlenecks detection, and browser rendering metrics.</p>
         </div>
         <Button 
@@ -171,20 +171,20 @@ export default function AdminMonitor() {
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="flex flex-col justify-between p-6 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-2xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all">
+        <Card className="flex flex-col justify-between p-6 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-slate-500">Avg E2E Latency</span>
-            <div className="rounded-xl bg-violet-50 p-2.5 text-violet-600">
+            <div className="rounded-xl bg-primary-soft p-2.5 text-primary">
               <Clock className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">{stats?.avgLatency || 0}ms</span>
+            <span className="text-3xl font-semibold tracking-tight text-slate-900">{stats?.avgLatency || 0}ms</span>
             <span className="ml-1 text-xs text-slate-400">average latency</span>
           </div>
         </Card>
 
-        <Card className="flex flex-col justify-between p-6 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-2xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all">
+        <Card className="flex flex-col justify-between p-6 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-slate-500">P95 Latency</span>
             <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600">
@@ -192,12 +192,12 @@ export default function AdminMonitor() {
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">{stats?.p95Latency || 0}ms</span>
+            <span className="text-3xl font-semibold tracking-tight text-slate-900">{stats?.p95Latency || 0}ms</span>
             <span className="ml-1 text-xs text-slate-400">95% of flows faster</span>
           </div>
         </Card>
 
-        <Card className="flex flex-col justify-between p-6 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-2xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all">
+        <Card className="flex flex-col justify-between p-6 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-slate-500">P99 Latency</span>
             <div className="rounded-xl bg-rose-50 p-2.5 text-rose-600">
@@ -205,12 +205,12 @@ export default function AdminMonitor() {
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-3xl font-bold tracking-tight text-rose-600">{stats?.p99Latency || 0}ms</span>
+            <span className="text-3xl font-semibold tracking-tight text-rose-600">{stats?.p99Latency || 0}ms</span>
             <span className="ml-1 text-xs text-slate-400">99% of flows faster</span>
           </div>
         </Card>
 
-        <Card className="flex flex-col justify-between p-6 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-2xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all">
+        <Card className="flex flex-col justify-between p-6 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-slate-500">Error Rate</span>
             <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
@@ -218,7 +218,7 @@ export default function AdminMonitor() {
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">{( (stats?.errorRate || 0) * 100).toFixed(2)}%</span>
+            <span className="text-3xl font-semibold tracking-tight text-slate-900">{( (stats?.errorRate || 0) * 100).toFixed(2)}%</span>
             <span className="ml-1 text-xs text-slate-400">failed webhooks</span>
           </div>
         </Card>
@@ -226,33 +226,33 @@ export default function AdminMonitor() {
 
       {/* Client Latency Percentiles */}
       <div className="space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Client Latency Percentiles (P50 / P95)</h3>
+        <h3 className="text-xs font-semiboldr text-slate-400">Client Latency Percentiles (P50 / P95)</h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="flex flex-col justify-between p-5 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.01)] rounded-2xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-all">
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Browser Receive</div>
+          <Card className="flex flex-col justify-between p-5 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.01)] rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-colors">
+            <div className="text-xs font-semibold text-slate-500r">Browser Receive</div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-bold text-slate-800 font-mono">P50: {stats?.p50BrowserReceive || 0}ms</span>
+              <span className="text-2xl font-semibold text-slate-800 font-mono">P50: {stats?.p50BrowserReceive || 0}ms</span>
               <span className="text-xs font-semibold text-slate-400 font-mono">P95: {stats?.p95BrowserReceive || 0}ms</span>
             </div>
           </Card>
-          <Card className="flex flex-col justify-between p-5 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.01)] rounded-2xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-all">
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">State Update</div>
+          <Card className="flex flex-col justify-between p-5 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.01)] rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-colors">
+            <div className="text-xs font-semibold text-slate-500r">State Update</div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-bold text-slate-800 font-mono">P50: {stats?.p50StateUpdate || 0}ms</span>
+              <span className="text-2xl font-semibold text-slate-800 font-mono">P50: {stats?.p50StateUpdate || 0}ms</span>
               <span className="text-xs font-semibold text-slate-400 font-mono">P95: {stats?.p95StateUpdate || 0}ms</span>
             </div>
           </Card>
-          <Card className="flex flex-col justify-between p-5 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.01)] rounded-2xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-all">
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">React Render</div>
+          <Card className="flex flex-col justify-between p-5 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.01)] rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-colors">
+            <div className="text-xs font-semibold text-slate-500r">React Render</div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-bold text-slate-800 font-mono">P50: {stats?.p50ReactRender || 0}ms</span>
+              <span className="text-2xl font-semibold text-slate-800 font-mono">P50: {stats?.p50ReactRender || 0}ms</span>
               <span className="text-xs font-semibold text-slate-400 font-mono">P95: {stats?.p95ReactRender || 0}ms</span>
             </div>
           </Card>
-          <Card className="flex flex-col justify-between p-5 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.01)] rounded-2xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-all">
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">DOM Paint</div>
+          <Card className="flex flex-col justify-between p-5 bg-white border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.01)] rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-colors">
+            <div className="text-xs font-semibold text-slate-500r">DOM Paint</div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-bold text-slate-800 font-mono">P50: {stats?.p50DOMPaint || 0}ms</span>
+              <span className="text-2xl font-semibold text-slate-800 font-mono">P50: {stats?.p50DOMPaint || 0}ms</span>
               <span className="text-xs font-semibold text-slate-400 font-mono">P95: {stats?.p95DOMPaint || 0}ms</span>
             </div>
           </Card>
@@ -262,8 +262,8 @@ export default function AdminMonitor() {
       {/* Latency Breakdown & Bottleneck Distribution */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Latency Breakdown */}
-        <Card className="lg:col-span-2 p-6 bg-white border border-slate-100 shadow-sm rounded-2xl">
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-6">
+        <Card className="lg:col-span-2 p-6 bg-white border border-slate-100 shadow-sm rounded-xl">
+          <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-6">
             <Server className="h-5 w-5 text-primary" />
             Telemetry Latency Breakdown
           </h2>
@@ -288,7 +288,7 @@ export default function AdminMonitor() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div 
-                        className="h-full rounded-full bg-indigo-500 transition-all duration-500" 
+                        className="h-full rounded-full bg-primary transition-colors duration-500" 
                         style={{ width: `${Math.min(100, (stageDurations.dbSave / denom) * 100)}%` }}
                       />
                     </div>
@@ -301,7 +301,7 @@ export default function AdminMonitor() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div 
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-500" 
+                        className="h-full rounded-full bg-emerald-500 transition-colors duration-500" 
                         style={{ width: `${Math.min(100, (stageDurations.redisPub / denom) * 100)}%` }}
                       />
                     </div>
@@ -314,7 +314,7 @@ export default function AdminMonitor() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div 
-                        className="h-full rounded-full bg-amber-500 transition-all duration-500" 
+                        className="h-full rounded-full bg-amber-500 transition-colors duration-500" 
                         style={{ width: `${Math.min(100, (stageDurations.sseDelivery / denom) * 100)}%` }}
                       />
                     </div>
@@ -327,7 +327,7 @@ export default function AdminMonitor() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div 
-                        className="h-full rounded-full bg-purple-500 transition-all duration-500" 
+                        className="h-full rounded-full bg-primary transition-colors duration-500" 
                         style={{ width: `${Math.min(100, ((stageDurations.browserReceiveDelay || 0) / denom) * 100)}%` }}
                       />
                     </div>
@@ -340,7 +340,7 @@ export default function AdminMonitor() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div 
-                        className="h-full rounded-full bg-blue-500 transition-all duration-500" 
+                        className="h-full rounded-full bg-blue-500 transition-colors duration-500" 
                         style={{ width: `${Math.min(100, ((stageDurations.stateUpdateDelay || 0) / denom) * 100)}%` }}
                       />
                     </div>
@@ -353,7 +353,7 @@ export default function AdminMonitor() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div 
-                        className="h-full rounded-full bg-teal-500 transition-all duration-500" 
+                        className="h-full rounded-full bg-teal-500 transition-colors duration-500" 
                         style={{ width: `${Math.min(100, ((stageDurations.reactRenderDelay || 0) / denom) * 100)}%` }}
                       />
                     </div>
@@ -366,7 +366,7 @@ export default function AdminMonitor() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div 
-                        className="h-full rounded-full bg-pink-500 transition-all duration-500" 
+                        className="h-full rounded-full bg-pink-500 transition-colors duration-500" 
                         style={{ width: `${Math.min(100, ((stageDurations.domPaintDelay || 0) / denom) * 100)}%` }}
                       />
                     </div>
@@ -378,8 +378,8 @@ export default function AdminMonitor() {
         </Card>
 
         {/* Bottleneck Distribution */}
-        <Card className="p-6 bg-white border border-slate-100 shadow-sm rounded-2xl">
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-6">
+        <Card className="p-6 bg-white border border-slate-100 shadow-sm rounded-xl">
+          <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-6">
             <AlertTriangle className="h-5 w-5 text-amber-500" />
             Slowest Stage Bottlenecks
           </h2>
@@ -392,10 +392,10 @@ export default function AdminMonitor() {
                   return (
                     <div key={stage} className="flex items-center justify-between gap-4 p-2 rounded-xl hover:bg-slate-50 transition-colors">
                       <div className="min-w-0 flex-1">
-                        <span className="text-sm font-bold text-slate-800 truncate block">{stage}</span>
+                        <span className="text-sm font-semibold text-slate-800 truncate block">{stage}</span>
                         <span className="text-xs text-slate-400">{count} flows identified</span>
                       </div>
-                      <Badge className={`px-2.5 py-1 text-xs font-bold rounded-lg shadow-sm ${
+                      <Badge className={`px-2.5 py-1 text-xs font-semibold rounded-lg shadow-sm ${
                         pct > 50 ? "bg-red-50 text-red-700 border border-red-100" : "bg-amber-50 text-amber-700 border border-amber-100"
                       }`}>
                         {pct}%
@@ -415,9 +415,9 @@ export default function AdminMonitor() {
       {/* Live Stream & Detail Viewer */}
       <div className="grid gap-6 xl:grid-cols-3">
         {/* Live Flow Log Stream */}
-        <Card className="xl:col-span-2 p-6 bg-white border border-slate-100 shadow-sm rounded-2xl flex flex-col min-h-[480px]">
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
-            <Activity className="h-5 w-5 text-indigo-600 animate-pulse" />
+        <Card className="xl:col-span-2 p-6 bg-white border border-slate-100 shadow-sm rounded-xl flex flex-col min-h-[480px]">
+          <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+            <Activity className="h-5 w-5 text-primary animate-pulse" />
             Live Flow Stream
           </h2>
           <div className="flex-1 overflow-x-auto">
@@ -435,12 +435,12 @@ export default function AdminMonitor() {
                 {flows.length > 0 ? (
                   flows.map((flow) => (
                     <tr key={flow.flowId} className="group hover:bg-slate-50 transition-colors">
-                      <td className="py-3.5 pr-4 font-mono font-bold text-slate-700">{flow.flowId}</td>
+                      <td className="py-3.5 pr-4 font-mono font-semibold text-slate-700">{flow.flowId}</td>
                       <td className="py-3.5 pr-4 text-xs text-slate-400">
                         {new Date(flow.timestamp).toLocaleTimeString()}
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className={`inline-flex items-center gap-1 font-bold ${
+                        <span className={`inline-flex items-center gap-1 font-semibold ${
                           flow.status === "critical" ? "text-red-600" : flow.status === "warning" ? "text-amber-600" : "text-emerald-600"
                         }`}>
                           {flow.totalLatency}ms
@@ -474,10 +474,10 @@ export default function AdminMonitor() {
         </Card>
 
         {/* Selected Flow Inspector Panel */}
-        <Card className="p-6 bg-white border border-slate-100 shadow-sm rounded-2xl flex flex-col justify-between min-h-[480px]">
+        <Card className="p-6 bg-white border border-slate-100 shadow-sm rounded-xl flex flex-col justify-between min-h-[480px]">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
-              <Compass className="h-5 w-5 text-indigo-600" />
+            <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+              <Compass className="h-5 w-5 text-primary" />
               Trace Inspector
             </h2>
 
@@ -487,29 +487,29 @@ export default function AdminMonitor() {
                 <div className="rounded-xl bg-slate-50 p-4 border border-slate-100 space-y-2 text-xs">
                   <div className="flex justify-between">
                     <span className="font-semibold text-slate-500">Flow ID</span>
-                    <span className="font-mono font-bold text-slate-800">{selectedFlow.flowId}</span>
+                    <span className="font-mono font-semibold text-slate-800">{selectedFlow.flowId}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="font-semibold text-slate-500">Total Latency</span>
-                    <span className={`font-bold ${
+                    <span className={`font-semibold ${
                       selectedFlow.status === "critical" ? "text-red-600" : selectedFlow.status === "warning" ? "text-amber-600" : "text-emerald-600"
                     }`}>{selectedFlow.totalLatency}ms</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="font-semibold text-slate-500">Bottleneck</span>
-                    <span className="font-bold text-slate-800">{selectedFlow.bottleneck}</span>
+                    <span className="font-semibold text-slate-800">{selectedFlow.bottleneck}</span>
                   </div>
                   {selectedFlow.hasError ? (
                     <div className="flex justify-between">
                       <span className="font-semibold text-slate-500">Status</span>
-                      <span className="font-bold text-red-600">Failed / Webhook Error</span>
+                      <span className="font-semibold text-red-600">Failed / Webhook Error</span>
                     </div>
                   ) : null}
                 </div>
 
                 {/* Timeline stages */}
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Milestone Timeline</h3>
+                  <h3 className="text-xs font-semiboldr text-slate-400 mb-3">Milestone Timeline</h3>
                   <div className="relative pl-6 border-l-2 border-slate-100 space-y-4">
                     {selectedFlow.events
                       .sort((a, b) => a.timestamp - b.timestamp)
@@ -517,9 +517,9 @@ export default function AdminMonitor() {
                         const elapsed = index > 0 ? event.timestamp - array[index - 1].timestamp : 0;
                         return (
                           <div key={event.name} className="relative">
-                            <span className="absolute -left-[31px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-indigo-500 shadow-sm" />
+                            <span className="absolute -left-[31px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-primary shadow-sm" />
                             <div className="text-xs">
-                              <span className="font-bold text-slate-800 block">{event.name}</span>
+                              <span className="font-semibold text-slate-800 block">{event.name}</span>
                               <span className="text-slate-400">
                                 {new Date(event.timestamp).toLocaleTimeString()}{" "}
                                 {index > 0 ? `(+${elapsed}ms)` : ""}
@@ -542,7 +542,7 @@ export default function AdminMonitor() {
           {selectedFlow ? (
             <Button 
               onClick={() => setSelectedFlowId(null)}
-              className="w-full mt-6 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold hover:bg-slate-100 transition-colors"
+              className="w-full mt-6 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors"
             >
               Clear Inspector
             </Button>
@@ -551,8 +551,8 @@ export default function AdminMonitor() {
       </div>
 
       {/* Slowest Flows Panel */}
-      <Card className="p-6 bg-white border border-slate-100 shadow-sm rounded-2xl">
-        <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+      <Card className="p-6 bg-white border border-slate-100 shadow-sm rounded-xl">
+        <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
           <Flame className="h-5 w-5 text-rose-600 animate-bounce" />
           Slowest Logs (Top 10)
         </h2>
@@ -571,12 +571,12 @@ export default function AdminMonitor() {
               {slowest.length > 0 ? (
                 slowest.map((flow) => (
                   <tr key={flow.flowId} className="group hover:bg-slate-50 transition-colors">
-                    <td className="py-3.5 pr-4 font-mono font-bold text-slate-700">{flow.flowId}</td>
+                    <td className="py-3.5 pr-4 font-mono font-semibold text-slate-700">{flow.flowId}</td>
                     <td className="py-3.5 pr-4 text-xs text-slate-400">
                       {new Date(flow.timestamp).toLocaleString()}
                     </td>
                     <td className="py-3.5 pr-4">
-                      <span className={`inline-flex items-center gap-1 font-bold ${
+                      <span className={`inline-flex items-center gap-1 font-semibold ${
                         flow.status === "critical" ? "text-red-600" : flow.status === "warning" ? "text-amber-600" : "text-emerald-600"
                       }`}>
                         {flow.totalLatency}ms

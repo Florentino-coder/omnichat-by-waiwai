@@ -260,12 +260,12 @@ export default function ReportsPage() {
 
   if (error) {
     return (
-      <div className="flex h-full flex-col items-center justify-center bg-[#F7F7FA] p-8">
+      <div className="flex h-full flex-col items-center justify-center bg-surface p-8">
         <Card className="max-w-md border-red-200 bg-white p-6 text-center shadow-sm">
           <AlertCircle className="mx-auto mb-3 h-10 w-10 text-red-500" />
           <h3 className="mb-1 font-heading text-lg font-semibold text-red-700">Error Loading Reports</h3>
-          <p className="mb-4 text-sm text-[#767A8C]">{error}</p>
-          <Button onClick={fetchData} className="bg-[#4636D7] hover:bg-[#3527B3] text-white">
+          <p className="mb-4 text-sm text-muted-foreground">{error}</p>
+          <Button onClick={fetchData} className="bg-primary hover:bg-primary-hover text-white">
             Retry
           </Button>
         </Card>
@@ -274,30 +274,30 @@ export default function ReportsPage() {
   }
 
   // Define dynamic colors for tags chart
-  const COLORS = ["#4636D7", "#06B6D4", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#64748B"];
+  const COLORS = ["#0F6B4F", "#06B6D4", "#10B981", "#F59E0B", "#EF4444", "#8A857F", "#EC4899", "#64748B"];
 
   return (
-    <div className="h-full overflow-y-auto bg-[#F7F7FA] p-4 sm:p-6 md:p-8">
+    <div className="h-full overflow-y-auto bg-surface p-4 sm:p-6 md:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header & Preset Switcher */}
-        <div className="flex flex-col gap-4 border-b border-[#DEDDE6]/60 pb-5 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
-            <h1 className="font-heading text-3xl font-semibold tracking-tight text-[#16182B]">
+            <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">
               {t.title}
             </h1>
-            <p className="text-sm text-[#767A8C]">{t.subtitle}</p>
+            <p className="text-sm text-muted-foreground">{t.subtitle}</p>
           </div>
 
           {/* Preset Buttons */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#DEDDE6] bg-white p-1 shadow-sm">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-white p-1 shadow-sm">
             {(["today", "7d", "30d", "custom"] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-200 cursor-pointer ${
                   range === r
-                    ? "bg-[#4636D7] text-white shadow-sm shadow-[#4636D7]/10"
-                    : "text-[#767A8C] hover:bg-[#F6F5FA] hover:text-[#16182B]"
+                    ? "bg-primary text-white shadow-sm"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
                 {r === "today" ? t.rangeToday : r === "7d" ? t.range7d : r === "30d" ? t.range30d : t.rangeCustom}
@@ -308,9 +308,9 @@ export default function ReportsPage() {
 
         {/* Custom Date Form */}
         {range === "custom" && (
-          <Card className="flex flex-wrap items-end gap-4 border border-[#DEDDE6]/80 bg-white p-4 shadow-sm rounded-xl">
+          <Card className="flex flex-wrap items-end gap-4 border border-border bg-white p-4 shadow-sm rounded-xl">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="from" className="text-xs font-semibold text-[#767A8C]">
+              <Label htmlFor="from" className="text-xs font-semibold text-muted-foreground">
                 {t.from}
               </Label>
               <Input
@@ -318,11 +318,11 @@ export default function ReportsPage() {
                 type="date"
                 value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
-                className="w-40 border-[#DEDDE6] focus:border-[#4636D7] focus:ring-[#4636D7]"
+                className="w-40 border-border focus:border-primary focus:ring-primary"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="to" className="text-xs font-semibold text-[#767A8C]">
+              <Label htmlFor="to" className="text-xs font-semibold text-muted-foreground">
                 {t.to}
               </Label>
               <Input
@@ -330,13 +330,13 @@ export default function ReportsPage() {
                 type="date"
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
-                className="w-40 border-[#DEDDE6] focus:border-[#4636D7] focus:ring-[#4636D7]"
+                className="w-40 border-border focus:border-primary focus:ring-primary"
               />
             </div>
             <Button
               onClick={fetchData}
               disabled={isLoading || !fromDate || !toDate}
-              className="bg-[#4636D7] hover:bg-[#3527B3] text-white px-5 rounded-lg flex items-center gap-1.5"
+              className="bg-primary hover:bg-primary-hover text-white px-5 rounded-lg flex items-center gap-1.5"
             >
               {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {t.apply}
@@ -346,8 +346,8 @@ export default function ReportsPage() {
 
         {isLoading ? (
           <div className="flex h-64 items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-[#4636D7]" />
-            <span className="ml-2 text-sm text-[#767A8C]">{t.loading}</span>
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <span className="ml-2 text-sm text-muted-foreground">{t.loading}</span>
           </div>
         ) : (
           summary && (
@@ -355,28 +355,28 @@ export default function ReportsPage() {
               {/* Summary Cards */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {/* Total Chats */}
-                <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl flex items-center justify-between hover:shadow-md transition-shadow">
+                <Card className="border border-border bg-white p-5 shadow-sm rounded-xl flex items-center justify-between hover:shadow-md transition-shadow">
                   <div className="space-y-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">
+                    <span className="text-xs font-semiboldr text-muted-foreground">
                       {t.statsTotalConversations}
                     </span>
-                    <h3 className="text-2xl font-bold text-[#16182B]">
-                      {summary.totalConversations} <span className="text-sm font-normal text-[#767A8C]">{t.chats}</span>
+                    <h3 className="text-2xl font-semibold text-foreground">
+                      {summary.totalConversations} <span className="text-sm font-normal text-muted-foreground">{t.chats}</span>
                     </h3>
                   </div>
-                  <div className="rounded-xl bg-[#ECEBFF] p-3 text-[#4636D7]">
+                  <div className="rounded-xl bg-primary-soft p-3 text-primary">
                     <MessageSquare size={20} />
                   </div>
                 </Card>
 
                 {/* Active Chats */}
-                <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl flex items-center justify-between hover:shadow-md transition-shadow">
+                <Card className="border border-border bg-white p-5 shadow-sm rounded-xl flex items-center justify-between hover:shadow-md transition-shadow">
                   <div className="space-y-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">
+                    <span className="text-xs font-semiboldr text-muted-foreground">
                       {t.statsActiveConversations}
                     </span>
-                    <h3 className="text-2xl font-bold text-[#10B981]">
-                      {summary.activeConversations} <span className="text-sm font-normal text-[#767A8C]">{t.chats}</span>
+                    <h3 className="text-2xl font-semibold text-[#10B981]">
+                      {summary.activeConversations} <span className="text-sm font-normal text-muted-foreground">{t.chats}</span>
                     </h3>
                   </div>
                   <div className="rounded-xl bg-[#E6F9F2] p-3 text-[#10B981]">
@@ -385,30 +385,30 @@ export default function ReportsPage() {
                 </Card>
 
                 {/* Resolved Chats */}
-                <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl flex items-center justify-between hover:shadow-md transition-shadow">
+                <Card className="border border-border bg-white p-5 shadow-sm rounded-xl flex items-center justify-between hover:shadow-md transition-shadow">
                   <div className="space-y-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">
+                    <span className="text-xs font-semiboldr text-muted-foreground">
                       {t.statsResolvedConversations}
                     </span>
-                    <h3 className="text-2xl font-bold text-[#8B5CF6]">
-                      {summary.resolvedConversations} <span className="text-sm font-normal text-[#767A8C]">{t.chats}</span>
+                    <h3 className="text-2xl font-semibold text-primary">
+                      {summary.resolvedConversations} <span className="text-sm font-normal text-muted-foreground">{t.chats}</span>
                     </h3>
                   </div>
-                  <div className="rounded-xl bg-[#F5F3FF] p-3 text-[#8B5CF6]">
+                  <div className="rounded-xl bg-[#F5F3FF] p-3 text-primary">
                     <MessageSquare size={20} />
                   </div>
                 </Card>
 
                 {/* Message Volume */}
-                <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl flex items-center justify-between hover:shadow-md transition-shadow">
+                <Card className="border border-border bg-white p-5 shadow-sm rounded-xl flex items-center justify-between hover:shadow-md transition-shadow">
                   <div className="space-y-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">
+                    <span className="text-xs font-semiboldr text-muted-foreground">
                       {t.statsTotalMessages}
                     </span>
-                    <h3 className="text-2xl font-bold text-[#16182B]">
-                      {summary.totalMessages} <span className="text-sm font-normal text-[#767A8C]">{t.messages}</span>
+                    <h3 className="text-2xl font-semibold text-foreground">
+                      {summary.totalMessages} <span className="text-sm font-normal text-muted-foreground">{t.messages}</span>
                     </h3>
-                    <div className="flex gap-2 text-xs text-[#767A8C]">
+                    <div className="flex gap-2 text-xs text-muted-foreground">
                       <span>Inbound: {summary.inboundMessages}</span>
                       <span>•</span>
                       <span>Outbound: {summary.outboundMessages}</span>
@@ -428,33 +428,33 @@ export default function ReportsPage() {
 
               {aiSummary ? (
                 <div className="space-y-4">
-                  <h2 className="font-heading text-lg font-semibold text-[#16182B]">{t.aiSectionTitle}</h2>
+                  <h2 className="font-heading text-lg font-semibold text-foreground">{t.aiSectionTitle}</h2>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card className="border border-[#DEDDE6]/80 bg-white p-4 shadow-sm rounded-2xl">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">{t.aiAutoReplySent}</p>
-                      <p className="mt-1 text-2xl font-bold text-[#16182B]">{aiSummary.autoReplySent}</p>
+                    <Card className="border border-border bg-white p-4 shadow-sm rounded-xl">
+                      <p className="text-xs font-semiboldr text-muted-foreground">{t.aiAutoReplySent}</p>
+                      <p className="mt-1 text-2xl font-semibold text-foreground">{aiSummary.autoReplySent}</p>
                     </Card>
-                    <Card className="border border-[#DEDDE6]/80 bg-white p-4 shadow-sm rounded-2xl">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">{t.aiAutoReplyEscalated}</p>
-                      <p className="mt-1 text-2xl font-bold text-amber-600">{aiSummary.autoReplyEscalated}</p>
+                    <Card className="border border-border bg-white p-4 shadow-sm rounded-xl">
+                      <p className="text-xs font-semiboldr text-muted-foreground">{t.aiAutoReplyEscalated}</p>
+                      <p className="mt-1 text-2xl font-semibold text-amber-600">{aiSummary.autoReplyEscalated}</p>
                     </Card>
-                    <Card className="border border-[#DEDDE6]/80 bg-white p-4 shadow-sm rounded-2xl">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">{t.aiAutomationReplySent}</p>
-                      <p className="mt-1 text-2xl font-bold text-[#4636D7]">{aiSummary.automationAiReplySent}</p>
+                    <Card className="border border-border bg-white p-4 shadow-sm rounded-xl">
+                      <p className="text-xs font-semiboldr text-muted-foreground">{t.aiAutomationReplySent}</p>
+                      <p className="mt-1 text-2xl font-semibold text-primary">{aiSummary.automationAiReplySent}</p>
                     </Card>
-                    <Card className="border border-[#DEDDE6]/80 bg-white p-4 shadow-sm rounded-2xl">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">{t.aiCreditsUsed}</p>
-                      <p className="mt-1 text-2xl font-bold text-[#16182B]">{aiSummary.aiCreditsUsed}</p>
+                    <Card className="border border-border bg-white p-4 shadow-sm rounded-xl">
+                      <p className="text-xs font-semiboldr text-muted-foreground">{t.aiCreditsUsed}</p>
+                      <p className="mt-1 text-2xl font-semibold text-foreground">{aiSummary.aiCreditsUsed}</p>
                     </Card>
                   </div>
                   {Object.keys(aiSummary.skippedByReason).length > 0 ? (
-                    <Card className="border border-[#DEDDE6]/80 bg-white p-4 shadow-sm rounded-2xl">
-                      <p className="mb-2 text-sm font-semibold text-[#16182B]">{t.aiSkippedTitle}</p>
+                    <Card className="border border-border bg-white p-4 shadow-sm rounded-xl">
+                      <p className="mb-2 text-sm font-semibold text-foreground">{t.aiSkippedTitle}</p>
                       <div className="flex flex-wrap gap-2">
                         {Object.entries(aiSummary.skippedByReason).map(([reason, count]) => (
                           <span
                             key={reason}
-                            className="rounded-full border border-[#DEDDE6] bg-[#F6F5FA] px-3 py-1 text-xs font-medium text-[#767A8C]"
+                            className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground"
                           >
                             {reason}: {count}
                           </span>
@@ -466,59 +466,59 @@ export default function ReportsPage() {
               ) : null}
 
               {aiQaSummary && aiQaSummary.sampleCount > 0 ? (
-                <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl space-y-3">
-                  <h2 className="font-heading text-base font-semibold text-[#16182B]">{t.aiQaTitle}</h2>
+                <Card className="border border-border bg-white p-5 shadow-sm rounded-xl space-y-3">
+                  <h2 className="font-heading text-base font-semibold text-foreground">{t.aiQaTitle}</h2>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.aiQaSamples}</p>
-                      <p className="text-lg font-bold text-[#16182B]">{aiQaSummary.sampleCount}</p>
+                      <p className="text-xs text-muted-foreground">{t.aiQaSamples}</p>
+                      <p className="text-lg font-semibold text-foreground">{aiQaSummary.sampleCount}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.aiQaOverall}</p>
-                      <p className="text-lg font-bold text-[#16182B]">{aiQaSummary.avgOverall?.toFixed(2) ?? "-"}</p>
+                      <p className="text-xs text-muted-foreground">{t.aiQaOverall}</p>
+                      <p className="text-lg font-semibold text-foreground">{aiQaSummary.avgOverall?.toFixed(2) ?? "-"}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.aiQaRelevance}</p>
-                      <p className="text-lg font-bold text-[#16182B]">{aiQaSummary.avgRelevance?.toFixed(2) ?? "-"}</p>
+                      <p className="text-xs text-muted-foreground">{t.aiQaRelevance}</p>
+                      <p className="text-lg font-semibold text-foreground">{aiQaSummary.avgRelevance?.toFixed(2) ?? "-"}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.aiQaTone}</p>
-                      <p className="text-lg font-bold text-[#16182B]">{aiQaSummary.avgTone?.toFixed(2) ?? "-"}</p>
+                      <p className="text-xs text-muted-foreground">{t.aiQaTone}</p>
+                      <p className="text-lg font-semibold text-foreground">{aiQaSummary.avgTone?.toFixed(2) ?? "-"}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.aiQaHallucination}</p>
-                      <p className="text-lg font-bold text-[#16182B]">{aiQaSummary.avgHallucination?.toFixed(2) ?? "-"}</p>
+                      <p className="text-xs text-muted-foreground">{t.aiQaHallucination}</p>
+                      <p className="text-lg font-semibold text-foreground">{aiQaSummary.avgHallucination?.toFixed(2) ?? "-"}</p>
                     </div>
                   </div>
                 </Card>
               ) : null}
 
               {compliance ? (
-                <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl space-y-3">
+                <Card className="border border-border bg-white p-5 shadow-sm rounded-xl space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-heading text-base font-semibold text-[#16182B]">
+                    <h2 className="font-heading text-base font-semibold text-foreground">
                       {t.complianceTitle}
                     </h2>
-                    <Link href="/app/qa" className="text-sm font-semibold text-[#4636D7] hover:underline">
+                    <Link href="/app/qa" className="text-sm font-semibold text-primary hover:underline">
                       {t.complianceQaLink}
                     </Link>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.compliancePolicy}</p>
-                      <p className="text-lg font-bold text-[#16182B]">{compliance.policyBlocks}</p>
+                      <p className="text-xs text-muted-foreground">{t.compliancePolicy}</p>
+                      <p className="text-lg font-semibold text-foreground">{compliance.policyBlocks}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.complianceEscalations}</p>
-                      <p className="text-lg font-bold text-amber-600">{compliance.escalations}</p>
+                      <p className="text-xs text-muted-foreground">{t.complianceEscalations}</p>
+                      <p className="text-lg font-semibold text-amber-600">{compliance.escalations}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.complianceLowScores}</p>
-                      <p className="text-lg font-bold text-red-600">{compliance.lowQaScores}</p>
+                      <p className="text-xs text-muted-foreground">{t.complianceLowScores}</p>
+                      <p className="text-lg font-semibold text-red-600">{compliance.lowQaScores}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#767A8C]">{t.complianceGuardrail}</p>
-                      <p className="text-lg font-bold text-[#16182B]">{compliance.guardrailEvents}</p>
+                      <p className="text-xs text-muted-foreground">{t.complianceGuardrail}</p>
+                      <p className="text-lg font-semibold text-foreground">{compliance.guardrailEvents}</p>
                     </div>
                   </div>
                 </Card>
@@ -528,15 +528,15 @@ export default function ReportsPage() {
               {isMounted && charts && (
                 <div className="grid gap-6 lg:grid-cols-2">
                   {/* Message Volume Chart */}
-                  <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl space-y-4">
+                  <Card className="border border-border bg-white p-5 shadow-sm rounded-xl space-y-4">
                     <div className="flex items-center justify-between">
-                      <h2 className="font-heading text-base font-semibold text-[#16182B]">
+                      <h2 className="font-heading text-base font-semibold text-foreground">
                         {t.chartVolumeTitle}
                       </h2>
                     </div>
                     <div className="h-80 w-full">
                       {charts.dailyMessageVolume.length === 0 ? (
-                        <div className="flex h-full items-center justify-center text-sm text-[#767A8C]">
+                        <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
                           {t.noData}
                         </div>
                       ) : (
@@ -548,8 +548,8 @@ export default function ReportsPage() {
                                 <stop offset="95%" stopColor="#06B6D4" stopOpacity={0} />
                               </linearGradient>
                               <linearGradient id="outboundGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#4636D7" stopOpacity={0.2} />
-                                <stop offset="95%" stopColor="#4636D7" stopOpacity={0} />
+                                <stop offset="5%" stopColor="#0F6B4F" stopOpacity={0.2} />
+                                <stop offset="95%" stopColor="#0F6B4F" stopOpacity={0} />
                               </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ECEBFF" />
@@ -570,7 +570,7 @@ export default function ReportsPage() {
                               name={t.outbound}
                               type="monotone"
                               dataKey="outbound"
-                              stroke="#4636D7"
+                              stroke="#0F6B4F"
                               strokeWidth={2}
                               fillOpacity={1}
                               fill="url(#outboundGrad)"
@@ -582,13 +582,13 @@ export default function ReportsPage() {
                   </Card>
 
                   {/* Agent Workload Chart */}
-                  <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl space-y-4">
-                    <h2 className="font-heading text-base font-semibold text-[#16182B]">
+                  <Card className="border border-border bg-white p-5 shadow-sm rounded-xl space-y-4">
+                    <h2 className="font-heading text-base font-semibold text-foreground">
                       {t.chartWorkloadTitle}
                     </h2>
                     <div className="h-80 w-full">
                       {charts.agentWorkload.length === 0 ? (
-                        <div className="flex h-full items-center justify-center text-sm text-[#767A8C]">
+                        <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
                           {t.noData}
                         </div>
                       ) : (() => {
@@ -613,7 +613,7 @@ export default function ReportsPage() {
                               <XAxis dataKey="agentName" stroke="#9EA2B6" fontSize={11} tickLine={false} />
                               <YAxis stroke="#9EA2B6" fontSize={11} tickLine={false} allowDecimals={false} />
                               <Tooltip contentStyle={{ borderRadius: "12px", border: "1px solid #DEDDE6" }} />
-                              <Bar name={t.chats} dataKey="count" fill="#4636D7" radius={[4, 4, 0, 0]}>
+                              <Bar name={t.chats} dataKey="count" fill="#0F6B4F" radius={[4, 4, 0, 0]}>
                                 {translatedWorkload.map((entry, index) => (
                                   <Cell
                                     key={`cell-${index}`}
@@ -621,7 +621,7 @@ export default function ReportsPage() {
                                       entry.agentName === "ยังไม่มีผู้รับผิดชอบ" ||
                                       entry.agentName === "Unassigned"
                                         ? "#94A3B8"
-                                        : "#4636D7"
+                                        : "#0F6B4F"
                                     }
                                   />
                                 ))}
@@ -634,13 +634,13 @@ export default function ReportsPage() {
                   </Card>
 
                   {/* Tag Distribution Pie Chart */}
-                  <Card className="border border-[#DEDDE6]/80 bg-white p-5 shadow-sm rounded-2xl space-y-4 lg:col-span-2">
-                    <h2 className="font-heading text-base font-semibold text-[#16182B]">
+                  <Card className="border border-border bg-white p-5 shadow-sm rounded-xl space-y-4 lg:col-span-2">
+                    <h2 className="font-heading text-base font-semibold text-foreground">
                       {t.chartTagsTitle}
                     </h2>
                     <div className="flex flex-col md:flex-row items-center justify-around gap-6 h-80">
                       {charts.tagDistribution.length === 0 ? (
-                        <div className="flex h-full w-full items-center justify-center text-sm text-[#767A8C]">
+                        <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
                           {t.noData}
                         </div>
                       ) : (
@@ -670,15 +670,15 @@ export default function ReportsPage() {
                           {/* Legend / Lists */}
                           <div className="flex-1 max-h-64 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
                             {charts.tagDistribution.map((tag, idx) => (
-                              <div key={tag.name} className="flex items-center justify-between border border-[#DEDDE6]/40 p-2 rounded-xl bg-[#FBFBFC]">
+                              <div key={tag.name} className="flex items-center justify-between border border-border p-2 rounded-xl bg-secondary">
                                 <div className="flex items-center gap-2">
                                   <div
                                     className="h-3.5 w-3.5 rounded-full border border-black/5"
                                     style={{ backgroundColor: tag.color || COLORS[idx % COLORS.length] }}
                                   />
-                                  <span className="text-sm font-semibold text-[#16182B]">{tag.name}</span>
+                                  <span className="text-sm font-semibold text-foreground">{tag.name}</span>
                                 </div>
-                                <span className="text-xs font-bold text-[#767A8C] bg-[#ECEBFF] px-2 py-0.5 rounded-full text-[#4636D7]">
+                                <span className="text-xs font-semibold text-muted-foreground bg-primary-soft px-2 py-0.5 rounded-full text-primary">
                                   {tag.count} {t.chats}
                                 </span>
                               </div>

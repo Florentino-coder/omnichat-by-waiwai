@@ -414,6 +414,28 @@ describe("InboxService", () => {
     );
   });
 
+  it("counts chats waiting for a person and chats AI handles across the tenant", async () => {
+    const prisma = createPrisma();
+    prisma.conversation.count.mockResolvedValueOnce(12).mockResolvedValueOnce(48);
+
+    await expect(createService(prisma).countByHandler("tenant-1")).resolves.toEqual({
+      awaitingHuman: 12,
+      aiHandling: 48
+    });
+    expect(prisma.conversation.count).toHaveBeenNthCalledWith(1, {
+      where: {
+        tenantId: "tenant-1",
+        deletedAt: null,
+        handler: "HUMAN",
+        handoffReason: { not: null },
+        status: { not: "RESOLVED" }
+      }
+    });
+    expect(prisma.conversation.count).toHaveBeenNthCalledWith(2, {
+      where: { tenantId: "tenant-1", deletedAt: null, handler: "AI", status: { not: "RESOLVED" } }
+    });
+  });
+
   it("counts open escalated conversations for tenant", async () => {
     const prisma = createPrisma();
     prisma.conversation.count.mockResolvedValue(3);

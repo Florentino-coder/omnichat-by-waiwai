@@ -21,8 +21,8 @@ function ToggleSwitch({ checked, onChange, disabled }: ToggleSwitchProps) {
       type="button"
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#4636D7] focus:ring-offset-2 ${
-        checked ? "bg-[#4636D7]" : "bg-[#ECEBFF]"
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+        checked ? "bg-primary" : "bg-primary-soft"
       } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
     >
       <span
@@ -106,7 +106,7 @@ function formatUsagePeriod(startIso: string, endIso: string, locale: Locale): st
 function usageBarColor(percentage: number): string {
   if (percentage >= 90) return "bg-red-500";
   if (percentage >= 70) return "bg-amber-500";
-  return "bg-[#4636D7]";
+  return "bg-primary";
 }
 
 function formatNumber(value: number, locale: Locale): string {
@@ -309,8 +309,8 @@ export function AiSettings() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center p-12 space-y-4">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#4636D7] border-t-transparent"></div>
-        <p className="text-sm text-[#767A8C]">{t.aiSettingsLoading}</p>
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+        <p className="text-sm text-muted-foreground">{t.aiSettingsLoading}</p>
       </div>
     );
   }
@@ -319,7 +319,7 @@ export function AiSettings() {
     <div className="space-y-6">
       {error && (
         <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-600">
-          ❌ {error}
+          {error}
         </div>
       )}
       {success && (
@@ -329,37 +329,37 @@ export function AiSettings() {
       )}
 
       {usage && (
-        <div className="rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#767A8C]">{t.aiMonthlyQuota}</p>
-              <p className="mt-1 text-2xl font-semibold text-[#16182B]">
+              <p className="text-xs font-semiboldr text-muted-foreground">{t.aiMonthlyQuota}</p>
+              <p className="mt-1 text-2xl font-semibold text-foreground">
                 {formatNumber(usage.used, locale)}
-                <span className="text-base font-medium text-[#767A8C]">
+                <span className="text-base font-medium text-muted-foreground">
                   {" "}
                   / {formatNumber(usage.limit, locale)} {t.aiTimesUnit}
                 </span>
               </p>
-              <p className="mt-1 text-xs text-[#767A8C]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {t.aiRemainingQuota.replace("{remaining}", formatNumber(usage.remaining, locale))} ·{" "}
                 {formatUsagePeriod(usage.periodStart, usage.periodEnd, locale)}
               </p>
             </div>
-            <div className="rounded-lg bg-[#F6F5FA] px-3 py-2 text-right">
-              <p className="text-xs text-[#767A8C]">{t.aiCurrentProvider}</p>
-              <p className="text-sm font-semibold text-[#16182B]">{usage.providerLabel}</p>
-              <p className="text-xs text-[#767A8C]">{usage.modelName}</p>
+            <div className="rounded-lg bg-secondary px-3 py-2 text-right">
+              <p className="text-xs text-muted-foreground">{t.aiCurrentProvider}</p>
+              <p className="text-sm font-semibold text-foreground">{usage.providerLabel}</p>
+              <p className="text-xs text-muted-foreground">{usage.modelName}</p>
             </div>
           </div>
 
           <div className="mt-4">
-            <div className="mb-1.5 flex items-center justify-between text-xs text-[#767A8C]">
+            <div className="mb-1.5 flex items-center justify-between text-xs text-muted-foreground">
               <span>{t.aiUsedPercent.replace("{percent}", String(usage.percentage))}</span>
               <span>{t.aiPlanBadge.replace("{plan}", usage.planId.toUpperCase())}</span>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-[#ECEBFF]">
+            <div className="h-2.5 overflow-hidden rounded-full bg-primary-soft">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${usageBarColor(usage.percentage)}`}
+                className={`h-full rounded-full transition-colors duration-300 ${usageBarColor(usage.percentage)}`}
                 style={{ width: `${Math.min(100, usage.percentage)}%` }}
               />
             </div>
@@ -373,83 +373,83 @@ export function AiSettings() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div>
-            <div className="flex items-center justify-between border-b border-[#F5F4F7] pb-3 mb-3">
-              <span className="text-xs font-bold text-[#767A8C] uppercase tracking-wider">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
+              <span className="text-xs font-semibold text-muted-foregroundr">
                 {t.aiSuggestedReplySystem}
               </span>
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <Sparkles size={16} />
               </div>
             </div>
             <div className="flex items-center justify-between mt-2">
-              <span className="text-sm font-semibold text-[#16182B]">{t.aiEnableSuggestedReply}</span>
+              <span className="text-sm font-semibold text-foreground">{t.aiEnableSuggestedReply}</span>
               <ToggleSwitch
                 checked={settings.enableAiSuggest}
                 onChange={(val) => setSettings({ ...settings, enableAiSuggest: val })}
               />
             </div>
           </div>
-          <p className="text-xs text-[#767A8C] leading-relaxed">{t.aiSuggestedReplyHint}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{t.aiSuggestedReplyHint}</p>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div>
-            <div className="flex items-center justify-between border-b border-[#F5F4F7] pb-3 mb-3">
-              <span className="text-xs font-bold text-[#767A8C] uppercase tracking-wider">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
+              <span className="text-xs font-semibold text-muted-foregroundr">
                 {t.aiHybridAutoDraftSystem}
               </span>
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <Sparkles size={16} />
               </div>
             </div>
             <div className="flex items-center justify-between mt-2">
-              <span className="text-sm font-semibold text-[#16182B]">{t.aiEnableHybridAutoDraft}</span>
+              <span className="text-sm font-semibold text-foreground">{t.aiEnableHybridAutoDraft}</span>
               <ToggleSwitch
                 checked={settings.enableHybridAutoDraft}
                 onChange={(val) => setSettings({ ...settings, enableHybridAutoDraft: val })}
               />
             </div>
           </div>
-          <p className="text-xs text-[#767A8C] leading-relaxed">{t.aiHybridAutoDraftHint}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{t.aiHybridAutoDraftHint}</p>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div>
-            <div className="flex items-center justify-between border-b border-[#F5F4F7] pb-3 mb-3">
-              <span className="text-xs font-bold text-[#767A8C] uppercase tracking-wider">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
+              <span className="text-xs font-semibold text-muted-foregroundr">
                 {t.aiScenarioEngineSystem}
               </span>
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <GitBranch size={16} />
               </div>
             </div>
             <div className="flex items-center justify-between mt-2">
-              <span className="text-sm font-semibold text-[#16182B]">{t.aiEnableScenarioEngine}</span>
+              <span className="text-sm font-semibold text-foreground">{t.aiEnableScenarioEngine}</span>
               <ToggleSwitch
                 checked={settings.enableAiScenarios}
                 onChange={(val) => setSettings({ ...settings, enableAiScenarios: val })}
               />
             </div>
           </div>
-          <p className="text-xs text-[#767A8C] leading-relaxed">{t.aiScenarioEngineHint}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{t.aiScenarioEngineHint}</p>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div>
-            <div className="flex items-center justify-between border-b border-[#F5F4F7] pb-3 mb-3">
-              <span className="text-xs font-bold text-[#767A8C] uppercase tracking-wider">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
+              <span className="text-xs font-semibold text-muted-foregroundr">
                 {t.aiLlmProvider}
               </span>
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <Cpu size={16} />
               </div>
             </div>
             <select
               value={settings.aiProvider}
               onChange={(e) => setSettings({ ...settings, aiProvider: e.target.value })}
-              className="w-full mt-2 rounded-lg border border-[#DEDDE6] bg-white p-2.5 text-sm font-medium text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7] cursor-pointer"
+              className="w-full mt-2 rounded-lg border border-border bg-white p-2.5 text-sm font-medium text-foreground focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="gemini">{t.aiProviderGemini}</option>
               <option value="openai">{t.aiProviderOpenai}</option>
@@ -457,16 +457,16 @@ export function AiSettings() {
               <option value="groq">{t.aiProviderGroq}</option>
             </select>
           </div>
-          <p className="text-xs text-[#767A8C] leading-relaxed">{t.aiLlmProviderHint}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{t.aiLlmProviderHint}</p>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div>
-            <div className="flex items-center justify-between border-b border-[#F5F4F7] pb-3 mb-3">
-              <span className="text-xs font-bold text-[#767A8C] uppercase tracking-wider">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
+              <span className="text-xs font-semibold text-muted-foregroundr">
                 {t.aiAgentGender}
               </span>
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <User size={16} />
               </div>
             </div>
@@ -478,22 +478,22 @@ export function AiSettings() {
                   aiAgentGender: e.target.value as AiSettingsData["aiAgentGender"]
                 })
               }
-              className="w-full mt-2 rounded-lg border border-[#DEDDE6] bg-white p-2.5 text-sm font-medium text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7] cursor-pointer"
+              className="w-full mt-2 rounded-lg border border-border bg-white p-2.5 text-sm font-medium text-foreground focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="FEMALE">{t.aiGenderFemale}</option>
               <option value="MALE">{t.aiGenderMale}</option>
             </select>
           </div>
-          <p className="text-xs text-[#767A8C] leading-relaxed">{t.aiAgentGenderHint}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{t.aiAgentGenderHint}</p>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-white p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div>
-            <div className="flex items-center justify-between border-b border-[#F5F4F7] pb-3 mb-3">
-              <span className="text-xs font-bold text-[#767A8C] uppercase tracking-wider">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
+              <span className="text-xs font-semibold text-muted-foregroundr">
                 {t.aiSlowReplyAlert}
               </span>
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <Clock size={16} />
               </div>
             </div>
@@ -509,25 +509,25 @@ export function AiSettings() {
                     inProgressAlertMinutes: Math.max(1, parseInt(e.target.value) || 1)
                   })
                 }
-                className="w-24 rounded-lg border border-[#DEDDE6] p-2 text-sm font-semibold text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+                className="w-24 rounded-lg border border-border p-2 text-sm font-semibold text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
               />
-              <span className="text-sm font-semibold text-[#16182B]">{t.aiMinutesUnit}</span>
+              <span className="text-sm font-semibold text-foreground">{t.aiMinutesUnit}</span>
             </div>
           </div>
-          <p className="text-xs text-[#767A8C] leading-relaxed">{t.aiSlowReplyHint}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{t.aiSlowReplyHint}</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm space-y-5">
-        <div className="flex items-start justify-between gap-4 border-b border-[#F5F4F7] pb-4">
+      <div className="rounded-xl border border-border bg-white p-5 shadow-sm space-y-5">
+        <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <MessageCircle size={16} />
               </div>
-              <h3 className="text-sm font-bold text-[#16182B]">{t.aiAutoReplySectionTitle}</h3>
+              <h3 className="text-sm font-semibold text-foreground">{t.aiAutoReplySectionTitle}</h3>
             </div>
-            <p className="mt-2 text-xs text-[#767A8C] leading-relaxed">{t.aiAutoReplySectionHint}</p>
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{t.aiAutoReplySectionHint}</p>
           </div>
           <ToggleSwitch
             checked={settings.enableAiAutoReply}
@@ -549,7 +549,7 @@ export function AiSettings() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label htmlFor="ai-auto-reply-mode" className="text-sm font-semibold text-[#16182B]">
+            <label htmlFor="ai-auto-reply-mode" className="text-sm font-semibold text-foreground">
               {t.aiAutoReplyMode}
             </label>
             <select
@@ -561,7 +561,7 @@ export function AiSettings() {
                   aiAutoReplyMode: e.target.value as AiAutoReplyMode
                 })
               }
-              className="mt-2 w-full rounded-lg border border-[#DEDDE6] bg-white p-2.5 text-sm font-medium text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+              className="mt-2 w-full rounded-lg border border-border bg-white p-2.5 text-sm font-medium text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
             >
               <option value="OFF_HOURS_ONLY">{t.aiAutoReplyModeOffHours}</option>
               <option value="WHEN_UNASSIGNED">{t.aiAutoReplyModeWhenUnassigned}</option>
@@ -571,11 +571,11 @@ export function AiSettings() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-[#16182B]">{t.aiAutoReplyBusinessHours}</p>
-            <p className="mt-1 text-xs text-[#767A8C]">{t.aiAutoReplyBusinessHoursHint}</p>
+            <p className="text-sm font-semibold text-foreground">{t.aiAutoReplyBusinessHours}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t.aiAutoReplyBusinessHoursHint}</p>
             <div className="mt-2 flex items-center gap-3">
               <div>
-                <label htmlFor="ai-hour-start" className="text-xs text-[#767A8C]">
+                <label htmlFor="ai-hour-start" className="text-xs text-muted-foreground">
                   {t.aiAutoReplyHourStart}
                 </label>
                 <input
@@ -593,12 +593,12 @@ export function AiSettings() {
                       )
                     })
                   }
-                  className="mt-1 w-20 rounded-lg border border-[#DEDDE6] p-2 text-sm font-semibold text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+                  className="mt-1 w-20 rounded-lg border border-border p-2 text-sm font-semibold text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
-              <span className="pt-5 text-sm text-[#767A8C]">–</span>
+              <span className="pt-5 text-sm text-muted-foreground">–</span>
               <div>
-                <label htmlFor="ai-hour-end" className="text-xs text-[#767A8C]">
+                <label htmlFor="ai-hour-end" className="text-xs text-muted-foreground">
                   {t.aiAutoReplyHourEnd}
                 </label>
                 <input
@@ -616,7 +616,7 @@ export function AiSettings() {
                       )
                     })
                   }
-                  className="mt-1 w-20 rounded-lg border border-[#DEDDE6] p-2 text-sm font-semibold text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+                  className="mt-1 w-20 rounded-lg border border-border p-2 text-sm font-semibold text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
@@ -624,43 +624,43 @@ export function AiSettings() {
         </div>
 
         <div>
-          <label htmlFor="ai-escalation-keywords" className="text-sm font-semibold text-[#16182B]">
+          <label htmlFor="ai-escalation-keywords" className="text-sm font-semibold text-foreground">
             {t.aiEscalationKeywords}
           </label>
-          <p className="mt-1 text-xs text-[#767A8C]">{t.aiEscalationKeywordsHint}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t.aiEscalationKeywordsHint}</p>
           <input
             id="ai-escalation-keywords"
             type="text"
             value={escalationKeywordsText}
             onChange={(e) => setEscalationKeywordsText(e.target.value)}
-            className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+            className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
             placeholder="แอดมิน, คุยกับคน, โทรหา"
           />
         </div>
 
         <div>
-          <label htmlFor="ai-policy-topics" className="text-sm font-semibold text-[#16182B]">
+          <label htmlFor="ai-policy-topics" className="text-sm font-semibold text-foreground">
             {t.aiPolicyBlockedTopics}
           </label>
-          <p className="mt-1 text-xs text-[#767A8C]">{t.aiPolicyBlockedTopicsHint}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t.aiPolicyBlockedTopicsHint}</p>
           <input
             id="ai-policy-topics"
             type="text"
             value={policyTopicsText}
             onChange={(e) => setPolicyTopicsText(e.target.value)}
-            className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+            className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
             placeholder="ราคา, ส่วนลด, refund"
           />
         </div>
 
         <div>
-          <label htmlFor="ai-confidence-threshold" className="text-sm font-semibold text-[#16182B] flex items-center justify-between">
+          <label htmlFor="ai-confidence-threshold" className="text-sm font-semibold text-foreground flex items-center justify-between">
             <span>{t.aiConfidenceThreshold}</span>
-            <span className="font-bold text-[#4636D7]">
+            <span className="font-semibold text-primary">
               {Math.round((settings.aiAutoReplyConfidenceThreshold ?? 0.80) * 100)}%
             </span>
           </label>
-          <p className="mt-1 text-xs text-[#767A8C]">{t.aiConfidenceThresholdHint}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t.aiConfidenceThresholdHint}</p>
           <div className="mt-3 flex items-center gap-4">
             <input
               id="ai-confidence-threshold"
@@ -675,16 +675,16 @@ export function AiSettings() {
                   aiAutoReplyConfidenceThreshold: parseFloat(e.target.value) / 100
                 })
               }
-              className="w-full h-1.5 bg-[#ECEBFF] rounded-lg appearance-none cursor-pointer accent-[#4636D7]"
+              className="w-full h-1.5 bg-primary-soft rounded-lg appearance-none cursor-pointer accent-[var(--primary)]"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="ai-auto-reply-instructions" className="text-sm font-semibold text-[#16182B]">
+          <label htmlFor="ai-auto-reply-instructions" className="text-sm font-semibold text-foreground">
             {t.aiAutoReplyInstructions}
           </label>
-          <p className="mt-1 text-xs text-[#767A8C]">{t.aiAutoReplyInstructionsHint}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t.aiAutoReplyInstructionsHint}</p>
           <textarea
             id="ai-auto-reply-instructions"
             rows={4}
@@ -695,24 +695,24 @@ export function AiSettings() {
                 aiAutoReplyInstructions: e.target.value.trim() ? e.target.value : null
               })
             }
-            className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+            className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
       </div>
 
       {/* ระบบตอบกลับรับสลิปอัตโนมัติ (Slip Auto-Acknowledge) */}
-      <div className="rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm space-y-5">
-        <div className="flex items-start justify-between gap-4 border-b border-[#F5F4F7] pb-4">
+      <div className="rounded-xl border border-border bg-white p-5 shadow-sm space-y-5">
+        <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <MessageSquare size={16} />
               </div>
-              <h3 className="text-sm font-bold text-[#16182B]">
+              <h3 className="text-sm font-semibold text-foreground">
                 {locale === "th" ? "ระบบตอบกลับรับสลิปอัตโนมัติ (Slip Auto-Acknowledge)" : "Slip Auto-Acknowledge"}
               </h3>
             </div>
-            <p className="mt-2 text-xs text-[#767A8C] leading-relaxed">
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
               {locale === "th"
                 ? "ส่งข้อความตอบกลับแจ้งรับเรื่องทันทีเมื่อตรวจพบรูปภาพสลิปโอนเงิน (คะแนนความมั่นใจ >= 60%)"
                 : "Instantly reply to the customer when a slip image is detected (confidence score >= 60%)"}
@@ -726,7 +726,7 @@ export function AiSettings() {
 
         {settings.enableSlipAutoAcknowledge && (
           <div>
-            <label htmlFor="slip-ack-msg" className="text-sm font-semibold text-[#16182B]">
+            <label htmlFor="slip-ack-msg" className="text-sm font-semibold text-foreground">
               {locale === "th" ? "ข้อความตอบกลับ" : "Acknowledge Message"}
             </label>
             <textarea
@@ -734,10 +734,10 @@ export function AiSettings() {
               rows={3}
               value={settings.slipAutoAcknowledgeMessage}
               onChange={(e) => setSettings({ ...settings, slipAutoAcknowledgeMessage: e.target.value })}
-              className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+              className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
               placeholder="ได้รับสลิปแล้วค่ะ กำลังตรวจสอบให้ รอสักครู่นะคะ 🙏"
             />
-            <p className="mt-1 text-xs text-[#767A8C]">
+            <p className="mt-1 text-xs text-muted-foreground">
               {locale === "th"
                 ? "*ข้อความนี้จะส่งทันทีเพื่อแจ้งรับเรื่อง โดยไม่ระบุผลลัพธ์ของสลิปเพื่อความปลอดภัยสูงสุด"
                 : "*This message is sent immediately to acknowledge receipt, without confirming verification results."}
@@ -747,18 +747,18 @@ export function AiSettings() {
       </div>
 
       {/* ระบบตรวจจับสลิปซ้ำ (Duplicate Slip Prevention) */}
-      <div className="rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm space-y-5">
+      <div className="rounded-xl border border-border bg-white p-5 shadow-sm space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
                 <Copy size={16} />
               </div>
-              <h3 className="text-sm font-bold text-[#16182B]">
+              <h3 className="text-sm font-semibold text-foreground">
                 {locale === "th" ? "ระบบตรวจจับสลิปซ้ำ (Duplicate Slip Prevention)" : "Duplicate Slip Prevention"}
               </h3>
             </div>
-            <p className="mt-2 text-xs text-[#767A8C] leading-relaxed">
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
               {locale === "th"
                 ? "เปิดใช้งานการตรวจสอบสลิปซ้ำในระบบ เพื่อป้องกันไม่ให้ลูกค้าส่งสลิปเดิมเข้ามาใช้ซ้ำอีก"
                 : "Enable duplicate slip detection in the system to prevent customers from re-sending the same slip."}
@@ -772,18 +772,18 @@ export function AiSettings() {
       </div>
 
       {/* ระบบตอบกลับผลการทวนสอบสลิปอัตโนมัติ (Slip Result Auto-Reply) */}
-      <div className="rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm space-y-5">
-        <div className="flex items-start justify-between gap-4 border-b border-[#F5F4F7] pb-4">
+      <div className="rounded-xl border border-border bg-white p-5 shadow-sm space-y-5">
+        <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="rounded-lg bg-[#ECEBFF] p-2 text-[#4636D7]">
-                <Sparkles size={16} className="text-[#4636D7]" />
+              <div className="rounded-lg bg-primary-soft p-2 text-primary">
+                <Sparkles size={16} className="text-primary" />
               </div>
-              <h3 className="text-sm font-bold text-[#16182B]">
+              <h3 className="text-sm font-semibold text-foreground">
                 {locale === "th" ? "ระบบตอบกลับผลการทวนสอบสลิป (Slip Result Auto-Reply)" : "Slip Result Auto-Reply"}
               </h3>
             </div>
-            <p className="mt-2 text-xs text-[#767A8C] leading-relaxed">
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
               {locale === "th"
                 ? "ส่งข้อความตอบกลับลูกค้าโดยอัตโนมัติหลังจากทวนสอบสลิปกับระบบธนาคาร/SlipOK เสร็จสิ้น"
                 : "Automatically reply to the customer with verification results once processing completes."}
@@ -806,7 +806,7 @@ export function AiSettings() {
                 rows={3}
                 value={settings.slipResultSuccessMessage}
                 onChange={(e) => setSettings({ ...settings, slipResultSuccessMessage: e.target.value })}
-                className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+                className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                 placeholder="สลิปข้อมูลถูกต้อง"
               />
             </div>
@@ -819,10 +819,10 @@ export function AiSettings() {
                 rows={3}
                 value={settings.slipResultFailedMessage}
                 onChange={(e) => setSettings({ ...settings, slipResultFailedMessage: e.target.value })}
-                className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+                className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                 placeholder="ข้อมูลไม่ถูกต้อง รบกวนตรวจสอบใหม่อีกครั้ง"
               />
-              <p className="mt-1 text-xs text-[#767A8C]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {locale === "th"
                   ? "*ใช้เมื่อสลิปมีข้อมูลไม่ถูกต้อง/สลิปปลอม/เลขบัญชีไม่ตรง (รหัส error1)"
                   : "*Used when the slip is invalid, fake, or has mismatched account info (error1)."}
@@ -837,17 +837,17 @@ export function AiSettings() {
                 rows={3}
                 value={settings.slipResultManualReviewMessage}
                 onChange={(e) => setSettings({ ...settings, slipResultManualReviewMessage: e.target.value })}
-                className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+                className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                 placeholder="ระบบกำลังตรวจสอบเพิ่มเติมค่ะ เจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุดนะคะ 🙏"
               />
-              <p className="mt-1 text-xs text-[#767A8C]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {locale === "th"
                   ? "*ใช้เมื่อระบบขัดข้อง/โควตาหมด/ไม่สามารถดึงข้อมูลได้ทันที (รหัส error2) — ควรใช้ข้อความที่เป็นกลาง"
                   : "*Used when the system is offline, out of quota, or cannot verify immediately (error2) — prefer neutral wording."}
               </p>
             </div>
             <div>
-              <label htmlFor="slip-duplicate-msg" className="text-sm font-semibold text-purple-700 font-medium">
+              <label htmlFor="slip-duplicate-msg" className="text-sm font-semibold text-primary font-medium">
                 {locale === "th" ? "ข้อความเมื่อตรวจพบสลิปซ้ำ" : "Duplicate Slip Message"}
               </label>
               <textarea
@@ -855,10 +855,10 @@ export function AiSettings() {
                 rows={3}
                 value={settings.slipResultDuplicateMessage}
                 onChange={(e) => setSettings({ ...settings, slipResultDuplicateMessage: e.target.value })}
-                className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+                className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                 placeholder="ระบบตรวจพบว่าสลิปนี้เคยส่งมาทวนสอบแล้วค่ะ หากโอนซ้ำโดยไม่ได้ตั้งใจหรือต้องการความช่วยเหลือเพิ่มเติม สามารถพิมพ์แจ้งเจ้าหน้าที่ตรงนี้ได้เลยนะคะ 🙏"
               />
-              <p className="mt-1 text-xs text-[#767A8C]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {locale === "th"
                   ? "*ใช้เมื่อตรวจพบว่าเป็นสลิปเดิมที่เคยส่งมาตรวจแล้วในระบบ (รหัส error3)"
                   : "*Used when the slip has already been uploaded and verified in the system (error3)."}
@@ -868,17 +868,17 @@ export function AiSettings() {
         )}
       </div>
 
-      <div className="rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-4">
-          <label className="text-xs font-bold text-[#767A8C] uppercase tracking-wider">
+      <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-1 border-b border-border pb-4 mb-4">
+          <label className="text-xs font-semibold text-muted-foregroundr">
             {t.aiTestSectionTitle}
           </label>
-          <p className="text-xs text-[#767A8C]">{t.aiTestSectionHint}</p>
+          <p className="text-xs text-muted-foreground">{t.aiTestSectionHint}</p>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label htmlFor="ai-sample-message" className="text-sm font-semibold text-[#16182B]">
+            <label htmlFor="ai-sample-message" className="text-sm font-semibold text-foreground">
               {t.aiSampleMessageLabel}
             </label>
             <textarea
@@ -886,7 +886,7 @@ export function AiSettings() {
               rows={3}
               value={sampleMessage}
               onChange={(e) => setSampleMessage(e.target.value)}
-              className="mt-2 w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7]"
+              className="mt-2 w-full rounded-lg border border-border p-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
               placeholder={t.aiDefaultSampleMessage}
             />
           </div>
@@ -896,9 +896,9 @@ export function AiSettings() {
               type="button"
               disabled={isTesting || !settings.enableAiSuggest || usage?.creditsAvailable === false}
               onClick={handleTestAi}
-              className="inline-flex h-10 items-center justify-center rounded-xl bg-[#16182B] px-5 text-sm font-semibold text-white hover:bg-[#2A2D45] transition-all duration-200 cursor-pointer disabled:bg-slate-300"
+              className="inline-flex h-10 items-center justify-center rounded-xl bg-[#16182B] px-5 text-sm font-semibold text-white hover:bg-[#2A2D45] transition-colors duration-200 cursor-pointer disabled:bg-slate-300"
             >
-              {isTesting ? `⏳ ${t.aiTesting}` : `🧪 ${t.aiTestButton}`}
+              {isTesting ? t.aiTesting : t.aiTestButton}
             </Button>
             {!settings.enableAiSuggest && (
               <p className="text-xs text-amber-700">{t.aiEnableBeforeTest}</p>
@@ -917,9 +917,9 @@ export function AiSettings() {
           )}
 
           {testResult && (
-            <div className="rounded-lg border border-[#DEDDE6] bg-[#F9F9FB] p-4 space-y-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#767A8C]">
-                <span className="rounded-full bg-[#ECEBFF] px-2 py-0.5 font-semibold text-[#4636D7]">
+            <div className="rounded-lg border border-border bg-secondary p-4 space-y-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span className="rounded-full bg-primary-soft px-2 py-0.5 font-semibold text-primary">
                   {testResult.provider_label}
                 </span>
                 <span>{testResult.model_name}</span>
@@ -927,10 +927,10 @@ export function AiSettings() {
                 <span>{testResult.latency_ms.toLocaleString(numberLocale)} ms</span>
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#767A8C] mb-1">
+                <p className="text-xs font-semiboldr text-muted-foreground mb-1">
                   {t.aiDraftedReply}
                 </p>
-                <p className="text-sm leading-relaxed text-[#16182B] whitespace-pre-wrap">
+                <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
                   {testResult.suggestion_text}
                 </p>
               </div>
@@ -940,15 +940,15 @@ export function AiSettings() {
       </div>
 
       {promptTemplate && (
-        <div className="flex flex-col gap-2 rounded-xl border border-[#DEDDE6]/60 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#DEDDE6]/60 pb-3 mb-3">
+        <div className="flex flex-col gap-2 rounded-xl border border-border bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
             <div>
-              <label className="text-xs font-bold text-[#767A8C] uppercase tracking-wider">
+              <label className="text-xs font-semibold text-muted-foregroundr">
                 {t.aiSystemPromptTitle}
               </label>
-              <p className="text-xs text-[#767A8C] mt-0.5">{t.aiSystemPromptHint}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{t.aiSystemPromptHint}</p>
             </div>
-            <span className="rounded-full bg-[#ECEBFF] px-2.5 py-0.5 text-xs font-bold text-[#4636D7]">
+            <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
               suggested_reply_default
             </span>
           </div>
@@ -957,17 +957,17 @@ export function AiSettings() {
             rows={12}
             value={promptTemplate.systemPrompt}
             onChange={(e) => setPromptTemplate({ ...promptTemplate, systemPrompt: e.target.value })}
-            className="w-full rounded-lg border border-[#DEDDE6] p-3 text-sm text-[#16182B] font-mono focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7] bg-[#F9F9FB]"
+            className="w-full rounded-lg border border-border p-3 text-sm text-foreground font-mono focus:border-primary focus:ring-1 focus:ring-primary bg-secondary"
           />
 
-          <div className="mt-4 rounded-lg bg-[#ECEBFF]/40 border border-[#ECEBFF] p-4">
-            <h4 className="text-xs font-bold text-[#4636D7] uppercase tracking-wider mb-2">
+          <div className="mt-4 rounded-lg bg-primary-soft border border-border p-4">
+            <h4 className="text-xs font-semibold text-primaryr mb-2">
               {t.aiPlaceholdersTitle}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-[#525770]">
               {placeholderItems.map((item) => (
                 <div key={item.token}>
-                  <code className="bg-white px-1.5 py-0.5 rounded border border-[#DEDDE6] font-mono text-[#4636D7] font-semibold">
+                  <code className="bg-white px-1.5 py-0.5 rounded border border-border font-mono text-primary font-semibold">
                     {item.token}
                   </code>
                   : {item.description}
@@ -983,7 +983,7 @@ export function AiSettings() {
           type="button"
           disabled={isSaving}
           onClick={handleSave}
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-[#4636D7] px-8 text-sm font-semibold text-white shadow-md shadow-[#4636D7]/15 hover:bg-[#382BB5] transition-all duration-200 cursor-pointer disabled:bg-slate-300 disabled:shadow-none"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-8 text-sm font-semibold text-white shadow-md hover:bg-primary-hover transition-colors duration-200 cursor-pointer disabled:bg-slate-300 disabled:shadow-none"
         >
           {isSaving ? `⏳ ${t.saving}` : t.aiSaveSettings}
         </Button>

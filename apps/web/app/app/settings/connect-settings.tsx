@@ -208,19 +208,19 @@ export function ConnectSettings() {
 
   return (
     <div className="space-y-5">
-      <div className="border-b border-[#DEDDE6]/60 pb-4">
-        <h2 className="font-heading text-lg font-semibold text-[#16182B]">{copy.title}</h2>
-        <p className="mt-1 text-sm text-[#767A8C]">{copy.subtitle}</p>
+      <div className="border-b border-border pb-4">
+        <h2 className="font-heading text-lg font-semibold text-foreground">{copy.title}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{copy.subtitle}</p>
       </div>
 
       {!isLoaded ? null : connection ? (
         <div className="max-w-2xl space-y-4">
           <dl className="grid gap-2 text-sm sm:grid-cols-[120px_1fr]">
-            <dt className="text-[#767A8C]">{copy.name}</dt>
+            <dt className="text-muted-foreground">{copy.name}</dt>
             <dd className="font-medium break-words">{connection.name}</dd>
-            <dt className="text-[#767A8C]">{copy.baseUrl}</dt>
+            <dt className="text-muted-foreground">{copy.baseUrl}</dt>
             <dd className="font-mono text-xs break-all">{connection.baseUrl}</dd>
-            <dt className="text-[#767A8C]">{copy.keyId}</dt>
+            <dt className="text-muted-foreground">{copy.keyId}</dt>
             <dd className="font-mono text-xs break-all">{connection.keyId}</dd>
           </dl>
 
@@ -245,7 +245,7 @@ export function ConnectSettings() {
 
           <p
             className={`rounded-lg px-3 py-2 text-sm ${
-              connection.lastTestOk ? "bg-emerald-50 text-emerald-800" : "bg-[#F6F5FA] text-[#60636F]"
+              connection.lastTestOk ? "bg-emerald-50 text-emerald-800" : "bg-secondary text-muted-foreground"
             }`}
             role="status"
           >
@@ -259,7 +259,7 @@ export function ConnectSettings() {
           ) : null}
 
           {connection.previousSecretExpiresAt ? (
-            <p className="text-xs text-[#767A8C]">
+            <p className="text-xs text-muted-foreground">
               {copy.rotateNotice(new Date(connection.previousSecretExpiresAt).toLocaleString())}
             </p>
           ) : null}
@@ -293,7 +293,7 @@ export function ConnectSettings() {
               value={baseUrl}
               onChange={(event) => setBaseUrl(event.target.value)}
             />
-            <p className="text-xs text-[#767A8C]">{copy.baseUrlHint}</p>
+            <p className="text-xs text-muted-foreground">{copy.baseUrlHint}</p>
           </div>
           {errorBanner}
           <Button type="submit" disabled={isBusy || !name.trim() || !baseUrl.trim()}>

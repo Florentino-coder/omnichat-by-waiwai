@@ -50,8 +50,8 @@ export function ConversationCard({
       ? "bg-[#FFFBEB]"
       : "bg-[#FFFDF7] hover:bg-[#FFFBEB]"
     : isActive
-      ? "bg-[#EEF1FF]"
-      : "bg-white hover:bg-[#F7F7FF]";
+      ? "bg-primary-soft"
+      : "bg-white hover:bg-secondary";
   return (
     <button
       aria-label={`Open conversation ${customerName}`}
@@ -89,18 +89,18 @@ export function ConversationCard({
           <span className="truncate text-base font-semibold text-foreground">{customerName}</span>
           <span className="shrink-0 text-sm font-medium text-muted-foreground">{time}</span>
         </span>
-        <span className="mt-1 block truncate text-sm text-[#6F7180]">{preview}</span>
+        <span className="mt-1 block truncate text-sm text-muted-foreground">{preview}</span>
         <span className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="flex flex-wrap items-center gap-1.5">
             <span
-              className="inline-flex rounded-md border border-[#DDE1FF] bg-[#E8EBFF] px-2.5 py-1 text-sm font-semibold text-[#4E47C8]"
+              className="inline-flex rounded-md border border-border bg-primary-soft px-2.5 py-1 text-sm font-semibold text-primary"
               style={channelStyle}
             >
               {channelTag}
             </span>
             {handlerBadge}
             {aiAutoReplyBadge ? (
-              <span className="inline-flex rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">
+              <span className="inline-flex rounded-md border border-border bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
                 {aiAutoReplyBadge}
               </span>
             ) : null}
@@ -115,7 +115,7 @@ export function ConversationCard({
             {config.text}
             {unreadCount ? (
               <span 
-                className="ml-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white transition-colors"
+                className="ml-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-semibold text-white transition-colors"
                 style={{ backgroundColor: status === "UNREAD" ? "#EF4444" : "#E49A27" }}
               >
                 {unreadCount}

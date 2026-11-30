@@ -9,6 +9,8 @@ export type AiAgentReport = {
 
 export type ReportingSummary = {
   totalConversations?: number;
+  /** Chats a customer wrote in during the range, opened then or earlier. */
+  conversationsWithInbound?: number;
   activeConversations?: number;
 };
 

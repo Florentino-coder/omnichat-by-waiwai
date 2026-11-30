@@ -30,7 +30,11 @@ function conversation(overrides: ConversationFixture): ConversationFixture {
 
 const json = (data: unknown) => Promise.resolve({ ok: true, json: async () => ({ success: true, data }) });
 
-function installInbox(conversations: ConversationFixture[], extra?: (url: string, init?: RequestInit) => unknown) {
+function installInbox(
+  conversations: ConversationFixture[],
+  extra?: (url: string, init?: RequestInit) => unknown,
+  handlerCounts?: { awaitingHuman: number; aiHandling: number }
+) {
   const fetchMock = withAuthMeHandler(
     jest.fn((url: string, init?: RequestInit) => {
       const handled = extra?.(url, init);
@@ -55,7 +59,8 @@ function installInbox(conversations: ConversationFixture[], extra?: (url: string
         return json([{ id: "member-1", user: { displayName: "สมชาย", email: "somchai@shop.test" } }]);
       }
       return json([]);
-    })
+    }),
+    { handlerCounts }
   );
   Object.defineProperty(globalThis, "fetch", { configurable: true, value: fetchMock });
   return fetchMock;
@@ -103,13 +108,42 @@ describe("Inbox AI handler", () => {
     await screen.findByRole("button", { name: "Open conversation ลูกค้า AI" });
 
     fireEvent.click(screen.getByRole("button", { name: /รอคนตอบ/ }));
-    expect(screen.getByRole("button", { name: "Open conversation ลูกค้าคน" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Open conversation ลูกค้าคน" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open conversation ลูกค้า AI" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open conversation ลูกค้าปิดแล้ว" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /AI ดูแล/ }));
-    expect(screen.getByRole("button", { name: "Open conversation ลูกค้า AI" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Open conversation ลูกค้า AI" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open conversation ลูกค้าคน" })).not.toBeInTheDocument();
+  });
+
+  it("asks the API to filter and shows tenant-wide counts on the pills", async () => {
+    const fetchMock = installInbox(
+      [conversation({ id: "c-ai", displayName: "ลูกค้า AI", handler: "AI" })],
+      undefined,
+      { awaitingHuman: 37, aiHandling: 120 }
+    );
+    render(await InboxPage());
+    await screen.findByRole("button", { name: "Open conversation ลูกค้า AI" });
+
+    await waitFor(() => expect(screen.getByRole("button", { name: /รอคนตอบ/ })).toHaveTextContent("37"));
+    expect(screen.getByRole("button", { name: /AI ดูแล/ })).toHaveTextContent("120");
+
+    fireEvent.click(screen.getByRole("button", { name: /รอคนตอบ/ }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/inbox/conversations?limit=10&offset=0&view=handoff",
+        expect.anything()
+      )
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /AI ดูแล/ }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/inbox/conversations?limit=10&offset=0&handler=AI",
+        expect.anything()
+      )
+    );
   });
 
   it("shows the handoff card and hands the chat back to AI", async () => {

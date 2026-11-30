@@ -141,7 +141,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       ) : null}
 
       <Button
-        className="w-full bg-indigo-600 font-medium text-white shadow-md shadow-indigo-600/30 transition-all hover:bg-indigo-500"
+        className="w-full bg-primary font-medium text-white shadow-md transition-colors hover:bg-primary-hover"
         type="submit"
         disabled={isSubmitting}
       >

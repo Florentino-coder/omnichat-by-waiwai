@@ -28,14 +28,14 @@ export function SlipVerificationPanel({
     <section className="border-b border-border px-6">
       <button
         onClick={onToggle}
-        className="flex w-full items-center justify-between py-4 text-left font-heading font-semibold text-[#6B6D7A] hover:text-foreground transition-colors"
+        className="flex w-full items-center justify-between py-4 text-left font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
         type="button"
       >
         <span className="flex items-center gap-2 text-base">
           <CheckCircle2 size={17} className="text-emerald-500" aria-hidden="true" />
           <span>ยืนยันสลิป</span>
           {pendingCount > 0 && (
-            <span className="inline-flex items-center justify-center rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white leading-none">
+            <span className="inline-flex items-center justify-center rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white leading-none">
               {pendingCount}
             </span>
           )}
@@ -49,7 +49,7 @@ export function SlipVerificationPanel({
       </button>
 
       <div
-        className={`transition-all duration-300 ease-in-out overflow-hidden ${
+        className={`transition-colors duration-300 ease-in-out overflow-hidden ${
           isExpanded ? "max-h-[1000px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
         }`}
       >
@@ -103,7 +103,7 @@ export function SlipVerificationPanel({
                 <div key={slip.id} className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 text-sm text-foreground space-y-2">
                   <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-2">
                     <span className="font-semibold text-slate-800">
-                      🧾 ตรวจพบรูปภาพสลิปโอนเงิน
+                      ตรวจพบรูปภาพสลิปโอนเงิน
                     </span>
                     <span className="text-xs font-medium text-slate-500">
                       คะแนนความมั่นใจ: {slip.slipScore}%
@@ -116,7 +116,7 @@ export function SlipVerificationPanel({
                     <div>• วันโอน: <span>{formattedDate}</span></div>
                   </div>
                   <div className="border-t border-dashed border-slate-200 pt-2 space-y-1">
-                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <div className="text-xs font-semibold text-slate-500r">
                       [ผลการทวนสอบสลิป (QR & SlipOK)]
                     </div>
                     <div>• สถานะ QR: <span className={`font-semibold ${slip.qrDecodeStatus === "SUCCESS" ? "text-emerald-600" : "text-red-500"}`}>{slip.qrDecodeStatus}</span></div>

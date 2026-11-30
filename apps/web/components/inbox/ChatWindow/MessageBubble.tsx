@@ -84,7 +84,7 @@ export function MessageBubble({
   return (
     <div className={["flex items-end gap-2", isOutbound ? "justify-end" : "justify-start"].join(" ")}>
       {!isOutbound ? (
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C9D1FF] bg-[#EEF1FF] text-sm font-medium text-primary">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C9D1FF] bg-primary-soft text-sm font-medium text-primary">
           {authorInitial ?? "F"}
         </div>
       ) : null}
@@ -125,7 +125,7 @@ export function MessageBubble({
           ) : null}
           {isEscalation && escalationDraft ? (
             <div className="mx-4 mb-2 rounded-lg border border-amber-200 bg-white/80 px-3 py-2 text-left text-sm text-amber-950">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-700">
+              <p className="mb-1 text-xs font-semibold text-amber-700">
                 AI draft
               </p>
               <p className="whitespace-pre-wrap">{escalationDraft}</p>
@@ -161,7 +161,7 @@ export function MessageBubble({
                 >
                   <button
                     type="button"
-                    className="absolute top-6 right-6 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-3 rounded-full transition-all"
+                    className="absolute top-6 right-6 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-3 rounded-full transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
                       setIsLightboxOpen(false);
@@ -204,7 +204,7 @@ export function MessageBubble({
                 target="_blank"
                 rel="noopener noreferrer"
                 className={[
-                  "flex max-w-full items-center gap-3 border p-3.5 rounded-xl transition-all sm:max-w-md",
+                  "flex max-w-full items-center gap-3 border p-3.5 rounded-xl transition-colors sm:max-w-md",
                   isOutbound
                     ? "bg-primary border-primary-dark hover:bg-primary/90 text-white"
                     : "bg-white border-slate-200 hover:bg-slate-50 text-foreground"
@@ -212,7 +212,7 @@ export function MessageBubble({
               >
                 <div className={[
                   "p-2.5 rounded-lg shrink-0",
-                  isOutbound ? "bg-white/20 text-white" : "bg-[#EEF1FF] text-primary"
+                  isOutbound ? "bg-white/20 text-white" : "bg-primary-soft text-primary"
                 ].join(" ")}>
                   <FileDown size={20} />
                 </div>

@@ -109,7 +109,7 @@ export function LoginForm() {
         </p>
       ) : null}
       <div className="space-y-2">
-        <Label htmlFor="email" className="text-[#16182B] font-medium">Email or Username</Label>
+        <Label htmlFor="email" className="text-foreground font-medium">Email or Username</Label>
         <Input
           id="email"
           type="text"
@@ -120,7 +120,7 @@ export function LoginForm() {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password" className="text-[#16182B] font-medium">Password</Label>
+        <Label htmlFor="password" className="text-foreground font-medium">Password</Label>
         <Input
           id="password"
           type="password"
@@ -132,7 +132,7 @@ export function LoginForm() {
       </div>
       {needsTotp ? (
         <div className="space-y-2">
-          <Label htmlFor="totp-code" className="text-[#16182B] font-medium">Authenticator code</Label>
+          <Label htmlFor="totp-code" className="text-foreground font-medium">Authenticator code</Label>
           <Input
             id="totp-code"
             type="text"
@@ -150,7 +150,7 @@ export function LoginForm() {
           {error}
         </p>
       ) : null}
-      <Button className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-md shadow-indigo-600/30 transition-all" type="submit" disabled={isSubmitting}>
+      <Button className="w-full bg-primary hover:bg-primary-hover text-white font-medium shadow-md transition-colors" type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Signing in..." : "Sign in"}
       </Button>
     </form>

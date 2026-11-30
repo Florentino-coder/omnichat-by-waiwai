@@ -9,7 +9,6 @@ import {
 } from "../lib/ai-handler";
 import type { Locale } from "../lib/i18n";
 
-const STORAGE_KEY = "chatwai.availability";
 /** A tab hidden this long counts as away (only while the person said Online). */
 export const AUTO_AWAY_MS = 10 * 60 * 1000;
 
@@ -24,8 +23,8 @@ type AvailabilityMenuProps = {
 };
 
 /**
- * ONLINE agents receive AI handoffs (least busy first). There is no read endpoint,
- * so the last choice is kept locally; the server starts everyone at OFFLINE.
+ * ONLINE agents receive AI handoffs (least busy first). The status is read from
+ * the server for the current workspace, so the topbar always shows what handoffs use.
  */
 export function AvailabilityMenu({ locale }: Readonly<AvailabilityMenuProps>) {
   const [availability, setAvailability] = useState<MemberAvailability>("OFFLINE");
@@ -37,14 +36,21 @@ export function AvailabilityMenu({ locale }: Readonly<AvailabilityMenuProps>) {
   availabilityRef.current = availability;
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isMemberAvailability(stored)) {
-      setAvailability(stored);
-    }
+    let active = true;
+    apiFetch<{ availability?: string }>("/api/v1/users/me/availability")
+      .then((data) => {
+        if (active && isMemberAvailability(data?.availability)) {
+          setAvailability(data.availability);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, []);
 
   const save = useCallback(
-    async (next: MemberAvailability, options?: { auto?: boolean }): Promise<void> => {
+    async (next: MemberAvailability): Promise<void> => {
       const previous = availabilityRef.current;
       setAvailability(next);
       setError(null);
@@ -54,9 +60,6 @@ export function AvailabilityMenu({ locale }: Readonly<AvailabilityMenuProps>) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ availability: next })
         });
-        if (!options?.auto) {
-          window.localStorage.setItem(STORAGE_KEY, next);
-        }
       } catch {
         setAvailability(previous);
         setError(locale === "th" ? "เปลี่ยนสถานะไม่สำเร็จ" : "Could not change status");
@@ -71,14 +74,14 @@ export function AvailabilityMenu({ locale }: Readonly<AvailabilityMenuProps>) {
         if (availabilityRef.current !== "ONLINE") return;
         hiddenTimerRef.current = window.setTimeout(() => {
           autoAwayRef.current = true;
-          void save("AWAY", { auto: true });
+          void save("AWAY");
         }, AUTO_AWAY_MS);
         return;
       }
       window.clearTimeout(hiddenTimerRef.current);
       if (autoAwayRef.current) {
         autoAwayRef.current = false;
-        void save("ONLINE", { auto: true });
+        void save("ONLINE");
       }
     }
     document.addEventListener("visibilitychange", handleVisibility);

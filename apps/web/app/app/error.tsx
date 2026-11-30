@@ -7,7 +7,7 @@ type AppErrorProps = {
 
 export default function AppError({ error, reset }: AppErrorProps) {
   return (
-    <div className="flex h-full min-h-[16rem] flex-col items-center justify-center gap-4 bg-[#F7F7FA] p-8 text-center">
+    <div className="flex h-full min-h-[16rem] flex-col items-center justify-center gap-4 bg-surface p-8 text-center">
       <h2 className="font-heading text-lg font-semibold text-foreground">
         Something went wrong
       </h2>

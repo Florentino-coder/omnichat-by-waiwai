@@ -494,18 +494,18 @@ export function AutomationManager() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[#DEDDE6] bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center gap-2">
-          <Workflow size={18} className="text-[#4636D7]" />
-          <h2 className="text-lg font-semibold text-[#16182B]">{t.automationRulesTitle}</h2>
+          <Workflow size={18} className="text-primary" />
+          <h2 className="text-lg font-semibold text-foreground">{t.automationRulesTitle}</h2>
         </div>
-        <p className="mb-4 text-sm text-[#767A8C]">{t.automationRulesHint}</p>
+        <p className="mb-4 text-sm text-muted-foreground">{t.automationRulesHint}</p>
 
         <div className="mb-4 flex flex-wrap gap-2">
           <select
             value={selectedChannelId}
             onChange={(event) => setSelectedChannelId(event.target.value)}
-            className="rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+            className="rounded-lg border border-border px-3 py-2 text-sm"
           >
             <option value="all">{t.allChannels}</option>
             {channels.map((channel) => (
@@ -517,20 +517,20 @@ export function AutomationManager() {
         </div>
 
         {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
-        {isLoading ? <p className="text-sm text-[#767A8C]">{t.loadingRules}</p> : null}
+        {isLoading ? <p className="text-sm text-muted-foreground">{t.loadingRules}</p> : null}
 
         <ul className="space-y-3">
           {sortedRules.map((rule) => (
             <li
               key={rule.id}
-              className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[#ECEAF3] p-4"
+              className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border p-4"
             >
               <div>
-                <p className="font-medium text-[#16182B]">
+                <p className="font-medium text-foreground">
                   {rule.name}{" "}
-                  <span className="text-xs text-[#767A8C]">#{rule.priority}</span>
+                  <span className="text-xs text-muted-foreground">#{rule.priority}</span>
                 </p>
-                <p className="text-xs text-[#767A8C]">
+                <p className="text-xs text-muted-foreground">
                   {t.triggerSummary}: {rule.triggerType} · {t.stepsSummary}:{" "}
                   {Array.isArray(rule.steps) ? rule.steps.length : 0}
                   {ruleHasReplyDrivenSteps(rule.steps)
@@ -557,15 +557,15 @@ export function AutomationManager() {
       {canEdit ? (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-xl border border-[#DEDDE6] bg-white p-5 shadow-sm"
+          className="space-y-4 rounded-xl border border-border bg-white p-5 shadow-sm"
         >
-          <h3 className="text-base font-semibold text-[#16182B]">
+          <h3 className="text-base font-semibold text-foreground">
             {editingId ? t.editAutomationRule : t.newAutomationRule}
           </h3>
 
           {!editingId ? (
             <div className="space-y-2">
-              <p className="text-sm text-[#767A8C]">{t.automationTemplatesLabel}</p>
+              <p className="text-sm text-muted-foreground">{t.automationTemplatesLabel}</p>
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -618,7 +618,7 @@ export function AutomationManager() {
                     triggerType: event.target.value as AutomationTriggerType
                   })
                 }
-                className="w-full rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm"
               >
                 {triggerOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -633,7 +633,7 @@ export function AutomationManager() {
                 id="auto-channel"
                 value={form.lineChannelId}
                 onChange={(event) => setForm({ ...form, lineChannelId: event.target.value })}
-                className="w-full rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm"
               >
                 <option value="">{t.allChannels}</option>
                 {channels.map((channel) => (
@@ -674,7 +674,7 @@ export function AutomationManager() {
                 id="auto-status"
                 value={form.triggerStatus}
                 onChange={(event) => setForm({ ...form, triggerStatus: event.target.value })}
-                className="w-full rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm"
               >
                 <option value="OPEN">OPEN</option>
                 <option value="IN_PROGRESS">IN_PROGRESS</option>
@@ -723,7 +723,7 @@ export function AutomationManager() {
             <div className="flex items-center justify-between">
               <div>
                 <Label>{t.stepsRunInOrder}</Label>
-                <p className="mt-1 text-xs text-[#767A8C]">{t.automationStepsHint}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{t.automationStepsHint}</p>
               </div>
               <Button
                 type="button"
@@ -743,16 +743,16 @@ export function AutomationManager() {
             {form.steps.map((step, index) => (
               <div
                 key={step.id}
-                className="rounded-lg border border-[#ECEAF3] p-3 space-y-2"
+                className="rounded-lg border border-border p-3 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#767A8C]">
+                  <span className="text-xs font-semibold text-muted-foreground">
                     {t.stepN} {index + 1}
                   </span>
                   <button
                     type="button"
                     onClick={() => removeStep(step.id)}
-                    className="text-[#767A8C] hover:text-red-600"
+                    className="text-muted-foreground hover:text-red-600"
                     aria-label={t.removeStep}
                   >
                     <X size={14} />
@@ -763,7 +763,7 @@ export function AutomationManager() {
                   onChange={(event: ChangeEvent<HTMLSelectElement>) =>
                     updateStep(step.id, { type: event.target.value as StepType })
                   }
-                  className="w-full rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-border px-3 py-2 text-sm"
                 >
                   {stepOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -776,7 +776,7 @@ export function AutomationManager() {
                   <textarea
                     value={step.text}
                     onChange={(event) => updateStep(step.id, { text: event.target.value })}
-                    className="min-h-[80px] w-full rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+                    className="min-h-[80px] w-full rounded-lg border border-border px-3 py-2 text-sm"
                     placeholder={t.replyTextPlaceholder}
                     required
                   />
@@ -798,7 +798,7 @@ export function AutomationManager() {
                     onChange={(event) =>
                       updateStep(step.id, { savedReplyId: event.target.value })
                     }
-                    className="w-full rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-border px-3 py-2 text-sm"
                     required
                   >
                     <option value="">{t.selectSavedReply}</option>
@@ -823,7 +823,7 @@ export function AutomationManager() {
                   <select
                     value={step.memberId}
                     onChange={(event) => updateStep(step.id, { memberId: event.target.value })}
-                    className="w-full rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-border px-3 py-2 text-sm"
                     required
                   >
                     <option value="">{t.selectAgent}</option>
@@ -839,7 +839,7 @@ export function AutomationManager() {
                   <select
                     value={step.priority}
                     onChange={(event) => updateStep(step.id, { priority: event.target.value })}
-                    className="w-full rounded-lg border border-[#DEDDE6] px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-border px-3 py-2 text-sm"
                   >
                     <option value="LOW">LOW</option>
                     <option value="NORMAL">NORMAL</option>
@@ -861,13 +861,13 @@ export function AutomationManager() {
                       placeholder={t.delaySecondsPlaceholder}
                       required
                     />
-                    <p className="text-xs text-[#767A8C]">{t.automationWaitStepHint}</p>
+                    <p className="text-xs text-muted-foreground">{t.automationWaitStepHint}</p>
                   </>
                 )}
 
                 {index > 0 ? (
                   <div className="space-y-1 rounded-lg bg-[#F8F7FB] px-3 py-2">
-                    <label className="flex items-center gap-2 text-sm text-[#16182B]">
+                    <label className="flex items-center gap-2 text-sm text-foreground">
                       <input
                         type="checkbox"
                         checked={step.waitForCustomerReply}
@@ -879,7 +879,7 @@ export function AutomationManager() {
                       />
                       {t.automationStepWaitForReplyLabel}
                     </label>
-                    <p className="text-xs text-[#767A8C]">
+                    <p className="text-xs text-muted-foreground">
                       {step.waitForCustomerReply
                         ? t.automationStepWaitForReplyHint
                         : t.automationStepImmediateHint}

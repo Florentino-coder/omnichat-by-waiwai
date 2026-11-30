@@ -268,6 +268,7 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
     setSearchQuery,
     activeFilter,
     setActiveFilter,
+    handlerCounts,
     error,
     setError,
     loadConversations,
@@ -1326,8 +1327,16 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
 
   const filters: FilterPill[] = [
     { id: "all", label: t.filterAll, count: conversations.length },
-    { id: "handoff", label: locale === "th" ? "รอคนตอบ" : "Needs a person", count: awaitingHumanCount },
-    { id: "ai", label: locale === "th" ? "AI ดูแล" : "AI handling", count: aiHandledCount },
+    {
+      id: "handoff",
+      label: locale === "th" ? "รอคนตอบ" : "Needs a person",
+      count: handlerCounts?.awaitingHuman ?? awaitingHumanCount
+    },
+    {
+      id: "ai",
+      label: locale === "th" ? "AI ดูแล" : "AI handling",
+      count: handlerCounts?.aiHandling ?? aiHandledCount
+    },
     { id: "unread", label: t.filterOpen, count: unreadCount },
     { id: "pending", label: t.filterWaiting, count: readNotRepliedCount },
     {
@@ -1541,8 +1550,8 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
       desktopNotificationsEnabled &&
       notificationPermission === "default" &&
       !notificationBannerDismissed ? (
-        <div className="mx-6 mb-2 flex flex-wrap items-center gap-3 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2">
-          <p className="flex-1 text-sm text-indigo-900">{t.desktopNotificationsBanner}</p>
+        <div className="mx-6 mb-2 flex flex-wrap items-center gap-3 rounded-md border border-border bg-primary-soft px-3 py-2">
+          <p className="flex-1 text-sm text-foreground">{t.desktopNotificationsBanner}</p>
           <Button
             size="sm"
             onClick={() => void requestDesktopNotificationPermission()}

@@ -191,10 +191,10 @@ export function ProfileEditor({ active }: { active: boolean }) {
   return (
     <div className="grid gap-6">
       {/* Profile Info Card */}
-      <Card className="border border-[#DEDDE6]/80 p-6 shadow-sm bg-white rounded-2xl">
-        <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-          <h2 className="font-heading text-lg font-semibold text-[#16182B]">{t.profileTitle}</h2>
-          <p className="text-sm text-[#767A8C]">
+      <Card className="border border-border p-6 shadow-sm bg-white rounded-xl">
+        <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+          <h2 className="font-heading text-lg font-semibold text-foreground">{t.profileTitle}</h2>
+          <p className="text-sm text-muted-foreground">
             {locale === "th"
               ? "ดูข้อมูลบัญชีผู้ใช้ของคุณและแก้ไขชื่อที่แสดงในการทำงาน"
               : "View your user account information and modify your display name."}
@@ -216,7 +216,7 @@ export function ProfileEditor({ active }: { active: boolean }) {
               type="text"
               disabled
               value={profile?.username ?? "-"}
-              className="bg-[#F6F5FA]"
+              className="bg-secondary"
             />
           </div>
 
@@ -227,7 +227,7 @@ export function ProfileEditor({ active }: { active: boolean }) {
               type="email"
               disabled
               value={profile?.email ?? ""}
-              className="bg-[#F6F5FA]"
+              className="bg-secondary"
             />
           </div>
 
@@ -251,13 +251,13 @@ export function ProfileEditor({ active }: { active: boolean }) {
       </Card>
 
       {notificationsSupported ? (
-        <Card className="border border-[#DEDDE6]/80 p-6 shadow-sm bg-white rounded-2xl">
-          <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-            <h2 className="font-heading text-lg font-semibold text-[#16182B] flex items-center gap-2">
+        <Card className="border border-border p-6 shadow-sm bg-white rounded-xl">
+          <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+            <h2 className="font-heading text-lg font-semibold text-foreground flex items-center gap-2">
               <Bell size={18} aria-hidden="true" />
               {t.desktopNotifications}
             </h2>
-            <p className="text-sm text-[#767A8C]">{t.desktopNotificationsHint}</p>
+            <p className="text-sm text-muted-foreground">{t.desktopNotificationsHint}</p>
             <p className="text-sm text-amber-700">{t.desktopNotificationsWindowsHint}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -330,10 +330,10 @@ export function ProfileEditor({ active }: { active: boolean }) {
       ) : null}
 
       {/* Password Reset Card */}
-      <Card className="border border-[#DEDDE6]/80 p-6 shadow-sm bg-white rounded-2xl">
-        <div className="flex flex-col gap-1 border-b border-[#DEDDE6]/60 pb-4 mb-6">
-          <h2 className="font-heading text-lg font-semibold text-[#16182B]">{t.changePassword}</h2>
-          <p className="text-sm text-[#767A8C]">
+      <Card className="border border-border p-6 shadow-sm bg-white rounded-xl">
+        <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+          <h2 className="font-heading text-lg font-semibold text-foreground">{t.changePassword}</h2>
+          <p className="text-sm text-muted-foreground">
             {locale === "th"
               ? "เปลี่ยนรหัสผ่านเพื่อความปลอดภัยของบัญชีผู้ใช้"
               : "Change your password for account security."}
