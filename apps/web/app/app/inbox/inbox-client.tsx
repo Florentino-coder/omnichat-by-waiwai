@@ -18,6 +18,13 @@ import {
   type FilterPill
 } from "../../../components/inbox/ConversationList";
 import { CustomerPanel } from "../../../components/inbox/CustomerPanel";
+import { HandlerBadge } from "../../../components/inbox/HandlerBadge";
+import { HandoffCard } from "../../../components/inbox/HandoffCard";
+import {
+  isAwaitingHuman,
+  resolveHandler,
+  type HandlerFields
+} from "../../lib/ai-handler";
 import { BottomNav, type MobileInboxTab } from "../../../components/inbox/mobile/BottomNav";
 import { apiFetch } from "../../lib/api-client";
 import { useLanguage } from "../../lib/language-context";
@@ -71,10 +78,11 @@ export type InboxConversation = {
   messages: ConversationPreviewMessage[];
   customerId?: string | null;
   customerDisplayName?: string | null;
-};
+} & HandlerFields;
 
 type AuthUser = {
   displayName?: string | null;
+  role?: string | null;
   tenantId?: string | null;
   workspaceId?: string | null;
 };
@@ -201,6 +209,9 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [workspaceMembers, setWorkspaceMembers] = useState<WorkspaceMember[]>([]);
   const [resolveUnrepliedCount, setResolveUnrepliedCount] = useState<number | null>(null);
+  const [isChangingHandler, setIsChangingHandler] = useState(false);
+  const [handlerError, setHandlerError] = useState<string | null>(null);
+  const [latestAiConfidence, setLatestAiConfidence] = useState<number | null>(null);
   const isMountedRef = useRef(false);
   const selectedIdRef = useRef<string | null>(null);
   selectedIdRef.current = selectedId;
@@ -446,6 +457,17 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
       ),
     [conversations, inProgressAlertMinutes, now]
   );
+  const aiHandledCount = useMemo(
+    () =>
+      conversations.filter(
+        (conversation) => resolveHandler(conversation) === "AI" && conversationStatus(conversation) !== "RESOLVED"
+      ).length,
+    [conversations]
+  );
+  const awaitingHumanCount = useMemo(
+    () => conversations.filter((conversation) => isAwaitingHuman(conversation)).length,
+    [conversations]
+  );
   const needsAdminCount = useMemo(
     () => conversations.filter((conversation) => conversationHasEscalation(conversation)).length,
     [conversations]
@@ -482,6 +504,14 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
     }
     if (activeFilter === "needs-admin") {
       return byText.filter((conversation) => conversationHasEscalation(conversation));
+    }
+    if (activeFilter === "handoff") {
+      return byText.filter((conversation) => isAwaitingHuman(conversation));
+    }
+    if (activeFilter === "ai") {
+      return byText.filter(
+        (conversation) => resolveHandler(conversation) === "AI" && conversationStatus(conversation) !== "RESOLVED"
+      );
     }
     return byText;
   }, [activeFilter, conversations, locale, searchQuery, selectedId, t]);
@@ -606,6 +636,73 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
     };
   }, [initialConversations.length, loadConversations]);
 
+  const selectedHandler = resolveHandler(selectedConversation);
+  const canChangeHandler = !currentUser?.role || ["OWNER", "ADMIN", "AGENT"].includes(currentUser.role);
+  const canSeeAiRuns = ["OWNER", "ADMIN", "QC"].includes(currentUser?.role ?? "");
+  const selectedConversationId = selectedConversation?.id ?? null;
+  const selectedLastMessageAt = selectedConversation?.lastMessageAt ?? null;
+
+  useEffect(() => {
+    setHandlerError(null);
+    setLatestAiConfidence(null);
+    if (!selectedConversationId || !canSeeAiRuns) {
+      return;
+    }
+    let isCurrent = true;
+    apiFetch<Array<{ confidence?: number | null }>>(
+      `/api/v1/ai/agent/runs?conversationId=${encodeURIComponent(selectedConversationId)}&limit=1`
+    )
+      .then((runs) => {
+        if (isCurrent) {
+          const latest = Array.isArray(runs) ? runs[0] : undefined;
+          setLatestAiConfidence(typeof latest?.confidence === "number" ? latest.confidence : null);
+        }
+      })
+      .catch(() => {
+        if (isCurrent) setLatestAiConfidence(null);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [canSeeAiRuns, selectedConversationId, selectedLastMessageAt]);
+
+  async function changeHandler(conversationId: string, action: "takeover" | "handback"): Promise<void> {
+    setIsChangingHandler(true);
+    setHandlerError(null);
+    try {
+      const result = await apiFetch<{ id: string; handler: "AI" | "HUMAN"; assignedToMemberId?: string | null }>(
+        `/api/v1/inbox/conversations/${conversationId}/${action}`,
+        { method: "POST" }
+      );
+      setConversations((previous) =>
+        previous.map((conversation) =>
+          conversation.id === conversationId
+            ? {
+                ...conversation,
+                handler: result?.handler ?? (action === "takeover" ? "HUMAN" : "AI"),
+                handlerChangedAt: new Date().toISOString(),
+                assignedToMemberId:
+                  result && "assignedToMemberId" in result
+                    ? result.assignedToMemberId ?? null
+                    : conversation.assignedToMemberId,
+                ...(action === "handback" ? { handoffReason: null, handoffSummary: null, aiTurnCount: 0 } : {})
+              }
+            : conversation
+        )
+      );
+      await refreshThread(conversationId, { quiet: true });
+    } catch (changeError) {
+      setHandlerError(
+        readMessage(
+          changeError,
+          locale === "th" ? "เปลี่ยนผู้ดูแลแชทไม่สำเร็จ" : "Could not change who handles this chat"
+        )
+      );
+    } finally {
+      setIsChangingHandler(false);
+    }
+  }
+
   useInboxSSE({
     tenantId: currentUser?.tenantId,
     isMountedRef,
@@ -672,7 +769,8 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
   }, [conversations, messages]);
 
   useEffect(() => {
-    const workspaceId = selectedConversation?.workspaceId;
+    // Fall back to the signed-in workspace so list badges can name assignees before a chat is opened.
+    const workspaceId = selectedConversation?.workspaceId ?? currentUser?.workspaceId ?? null;
     if (!workspaceId) {
       setWorkspaceMembers([]);
       return;
@@ -683,7 +781,7 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
       try {
         const data = await apiFetch<WorkspaceMember[]>(`/api/v1/workspaces/${workspaceId}/members`);
         if (isCurrent) {
-          setWorkspaceMembers(data || []);
+          setWorkspaceMembers(Array.isArray(data) ? data : []);
         }
       } catch (err) {
         console.error("Failed to load workspace members", err);
@@ -693,7 +791,7 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
     return () => {
       isCurrent = false;
     };
-  }, [selectedConversation?.workspaceId]);
+  }, [selectedConversation?.workspaceId, currentUser?.workspaceId]);
 
   useEffect(() => {
     if (selectedId && selectedConversation && hasUnreadInboundMessages(selectedConversation)) {
@@ -1220,8 +1318,16 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
     void openConversation(id);
   }
 
+  function memberName(memberId: string | null | undefined): string | null {
+    if (!memberId) return null;
+    const member = workspaceMembers.find((item) => item.id === memberId);
+    return member?.user?.displayName ?? member?.user?.email ?? null;
+  }
+
   const filters: FilterPill[] = [
     { id: "all", label: t.filterAll, count: conversations.length },
+    { id: "handoff", label: locale === "th" ? "รอคนตอบ" : "Needs a person", count: awaitingHumanCount },
+    { id: "ai", label: locale === "th" ? "AI ดูแล" : "AI handling", count: aiHandledCount },
     { id: "unread", label: t.filterOpen, count: unreadCount },
     { id: "pending", label: t.filterWaiting, count: readNotRepliedCount },
     {
@@ -1251,8 +1357,15 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
       status: conversationCardStatus(conversation, readState),
       unreadCount: readState === "unread" ? 1 : undefined,
       aiAutoReplyBadge: isAiAutoReplyOutboundMessage(latestMessage) ? t.aiAutoReplyBadge : undefined,
-      escalationBadge: hasEscalation ? t.aiEscalationBadge : undefined,
-      needsAdminHighlight: hasEscalation,
+      escalationBadge: hasEscalation && !isAwaitingHuman(conversation) ? t.aiEscalationBadge : undefined,
+      handlerBadge: (
+        <HandlerBadge
+          handler={resolveHandler(conversation)}
+          assigneeName={memberName(conversation.assignedToMemberId)}
+          locale={locale}
+        />
+      ),
+      needsAdminHighlight: hasEscalation || isAwaitingHuman(conversation),
       isActive: conversation.id === selectedId
     };
   });
@@ -1561,8 +1674,58 @@ export default function InboxClient({ initialConversations = [] }: InboxClientPr
                 }
                 customerInitial={customerInitial(selectedCustomerName)}
                 customerName={selectedConversation ? selectedCustomerName : t.messageThread}
-                aiAutoReplyBadge={threadAiAutoReplyBadge}
-                escalationBadge={threadEscalationBadge}
+                aiAutoReplyBadge={selectedHandler === "AI" ? undefined : threadAiAutoReplyBadge}
+                escalationBadge={isAwaitingHuman(selectedConversation) ? undefined : threadEscalationBadge}
+                handlerBadge={
+                  <HandlerBadge
+                    handler={selectedHandler}
+                    confidence={selectedHandler === "AI" ? latestAiConfidence : null}
+                    assigneeName={memberName(selectedConversation.assignedToMemberId)}
+                    locale={locale}
+                    size="md"
+                  />
+                }
+                handlerAction={
+                  canChangeHandler ? (
+                    <button
+                      type="button"
+                      data-testid="handler-action"
+                      disabled={isChangingHandler}
+                      onClick={() =>
+                        void changeHandler(selectedConversation.id, selectedHandler === "AI" ? "takeover" : "handback")
+                      }
+                      className="inline-flex min-h-10 items-center rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary md:min-h-14 md:px-4"
+                    >
+                      {selectedHandler === "AI"
+                        ? locale === "th" ? "รับช่วงต่อ" : "Take over"
+                        : locale === "th" ? "คืนให้ AI" : "Hand back to AI"}
+                    </button>
+                  ) : null
+                }
+                handoffCard={
+                  isAwaitingHuman(selectedConversation) ? (
+                    <HandoffCard
+                      reason={selectedConversation.handoffReason}
+                      summary={selectedConversation.handoffSummary}
+                      handedOffAt={selectedConversation.handlerChangedAt}
+                      assigneeName={memberName(selectedConversation.assignedToMemberId)}
+                      locale={locale}
+                    />
+                  ) : null
+                }
+                composerNotice={
+                  handlerError ? (
+                    <p role="alert" className="border-t border-border bg-card px-6 py-2 text-sm text-danger">
+                      {handlerError}
+                    </p>
+                  ) : selectedHandler === "AI" && canChangeHandler ? (
+                    <p data-testid="ai-handling-notice" className="border-t border-border bg-primary-soft px-6 py-2 text-sm text-primary">
+                      {locale === "th"
+                        ? "AI กำลังตอบแชทนี้ ถ้าคุณส่งข้อความ ระบบจะให้คุณรับช่วงต่อ"
+                        : "AI is answering this chat. Sending a message hands it to you"}
+                    </p>
+                  ) : null
+                }
                 emptyText={
                   !selectedConversation && !isLoadingConversations
                     ? t.connectLine
@@ -1743,6 +1906,7 @@ function readCurrentUser(): AuthUser | null {
     if (legacy || tenantId || workspaceId) {
       return {
         displayName: legacy?.displayName,
+        role: legacy?.role ?? null,
         tenantId: tenantId ?? legacy?.tenantId ?? null,
         workspaceId: workspaceId ?? legacy?.workspaceId ?? null
       };

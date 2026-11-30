@@ -28,6 +28,12 @@ interface ChatWindowProps {
   channelLabel: string;
   aiAutoReplyBadge?: string;
   escalationBadge?: string;
+  handlerBadge?: ReactNode;
+  handlerAction?: ReactNode;
+  /** Stage 11: pinned above the messages when AI handed off. */
+  handoffCard?: ReactNode;
+  /** Stage 11: shown above the composer, e.g. AI is answering. */
+  composerNotice?: ReactNode;
   status: "OPEN" | "PENDING" | "RESOLVED";
   priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
   messages: ChatMessageItem[];
@@ -63,6 +69,10 @@ export function ChatWindow({
   channelLabel,
   aiAutoReplyBadge,
   escalationBadge,
+  handlerBadge,
+  handlerAction,
+  handoffCard,
+  composerNotice,
   status,
   priority,
   messages,
@@ -100,6 +110,8 @@ export function ChatWindow({
       <ChatHeader
         aiAutoReplyBadge={aiAutoReplyBadge}
         escalationBadge={escalationBadge}
+        handlerBadge={handlerBadge}
+        handlerAction={handlerAction}
         channelLabel={channelLabel}
         customerInitial={customerInitial}
         customerName={customerName}
@@ -119,6 +131,11 @@ export function ChatWindow({
         toggleStatusMenu={toggleStatusMenu}
         onClose={onClose}
       />
+      {handoffCard ? (
+        <div data-testid="chat-handoff-slot" className="shrink-0 border-b border-border bg-surface px-6 py-3">
+          {handoffCard}
+        </div>
+      ) : null}
       <div
         ref={messagesScrollRef}
         data-testid="chat-messages-scroll"
@@ -168,6 +185,7 @@ export function ChatWindow({
         </div>
       </div>
       <div data-testid="chat-composer" className="shrink-0">
+        {composerNotice}
         {composer}
       </div>
     </section>

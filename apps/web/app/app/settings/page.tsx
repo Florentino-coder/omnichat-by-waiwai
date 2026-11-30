@@ -12,6 +12,7 @@ import { ScenarioManager } from "./scenario-manager";
 import { AutomationManager } from "./automation-manager";
 import { ProfileEditor } from "./profile-editor";
 import { AiSettings } from "./ai-settings";
+import { AiAgentPanel } from "./ai-agent-panel";
 import { AiCurationManager } from "./ai-curation-manager";
 import { useLanguage } from "../../lib/language-context";
 import { getMessages } from "../../lib/i18n";
@@ -235,7 +236,18 @@ function SettingsContent() {
           )}
 
           {(role === "OWNER" || role === "ADMIN") && (
-            <div className={`${activeTab === "ai" ? "block" : "hidden"}`}>
+            <div className={`${activeTab === "ai" ? "block space-y-6" : "hidden"}`}>
+              <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
+                <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
+                  <h2 className="font-heading text-lg font-medium text-foreground">AI Agent</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {locale === "th"
+                      ? "AI ตอบลูกค้าเองและส่งต่อให้คนเมื่อจำเป็น"
+                      : "AI answers customers and hands off to your team when needed"}
+                  </p>
+                </div>
+                {activeTab === "ai" ? <AiAgentPanel locale={locale} /> : null}
+              </Card>
               <Card className="border border-border bg-card p-4 sm:p-6 rounded-lg">
                 <div className="flex flex-col gap-1 border-b border-border pb-4 mb-6">
                   <h2 className="font-heading text-lg font-medium text-foreground">{t.aiAssistantTitle}</h2>
