@@ -40,6 +40,20 @@ function mockFetchForSuperAdmin(): jest.Mock {
         })
       };
     }
+    if (url.includes("/api/v1/super-admin/overview")) {
+      return {
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: {
+            tenants: { active: 8, suspended: 2, total: 10 },
+            messages30d: 15400,
+            ai: { creditsConsumedMonth: 812, calls24h: 40, successRate: 0.95, byProvider: [] },
+            topTenants: [{ id: "t-1", name: "ร้านขนม", planId: "pro", isActive: false, messages30d: 900 }]
+          }
+        })
+      };
+    }
     if (url.includes("/api/v1/super-admin/tenants")) {
       return {
         ok: true,
@@ -91,7 +105,14 @@ describe("SuperAdminPage", () => {
 
     render(<SuperAdminPage />);
 
-    expect(await screen.findByText("Platform Management Portal")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Platform overview" })).toBeInTheDocument();
+    const stats = await screen.findAllByTestId("platform-stat");
+    expect(stats[0]).toHaveTextContent("8");
+    expect(stats[0]).toHaveTextContent("2 suspended");
+    expect(stats[1]).toHaveTextContent("15,400");
+    expect(stats[3]).toHaveTextContent("95% succeeded");
+    expect(screen.getByRole("link", { name: /ร้านขนม/ })).toHaveAttribute("href", "/super-admin/tenants/t-1");
+    expect(screen.getByText("No AI calls in the last 24 hours")).toBeInTheDocument();
     expect(replaceMock).not.toHaveBeenCalledWith("/login");
     expect(window.localStorage.getItem("omnichat.user")).toBeNull();
   });

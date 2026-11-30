@@ -56,6 +56,23 @@ Only the platform Super Owner can suspend or resume a connection, from `/super-a
 
 ---
 
+## Super Owner Console (platform)
+
+Every `/api/v1/super-admin/*` route uses `JwtAuthGuard` + `SuperOwnerGuard`: the user must have `isSuperOwner` **and** 2FA enabled. No tenant role (OWNER included) can reach these routes.
+
+| Action                                   | Super Owner | Tenant roles |
+|------------------------------------------|-------------|--------------|
+| View platform overview                   | ✅          | ❌           |
+| List / create tenants                    | ✅          | ❌           |
+| View tenant detail (members, usage)      | ✅          | ❌           |
+| Change a tenant's plan                   | ✅          | ❌           |
+| Suspend / reactivate a tenant            | ✅          | ❌           |
+| View / edit plan limits                  | ✅          | ❌           |
+
+**Suspended tenants:** `TenantGuard` rejects every tenant route with 403 `TENANT_SUSPENDED` (status cached for at most 30 s, cleared on change). Login and refresh already exclude inactive tenants. LINE webhooks still store messages, and the AI agent skips with `tenant_suspended`.
+
+---
+
 ## Conversations & Inbox (Stage 3)
 
 | Action                        | OWNER | ADMIN | AGENT | QC  | VIEWER |

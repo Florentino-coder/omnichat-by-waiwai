@@ -1,22 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
   Clock,
-  LogOut,
   RefreshCw,
   ShieldCheck,
-  Zap,
-  MessageSquare
+  Zap
 } from "lucide-react";
 import { Badge, Button, Card } from "@omnichat/ui";
 import { apiFetch } from "../../lib/api-client";
-import { clearAuthSessionCookies } from "../../lib/session-cookies";
 import { useSuperOwnerGate } from "../../lib/use-super-owner-gate";
+import { GateFallback } from "../console-ui";
 
 type AiPlatformStats = {
   totalCalls24h: number;
@@ -82,7 +78,6 @@ function latencyTone(ms: number): string {
 }
 
 export default function SuperAdminAiMonitorPage() {
-  const router = useRouter();
   const { isLoading: isAuthGateLoading, isReady: isAuthenticated } = useSuperOwnerGate();
   const [stats, setStats] = useState<AiPlatformStats | null>(null);
   const [health, setHealth] = useState<AiProviderHealth[]>([]);
@@ -124,74 +119,23 @@ export default function SuperAdminAiMonitorPage() {
     }
   }, [isAuthenticated, loadData]);
 
-  const handleLogout = () => {
-    window.localStorage.removeItem("omnichat.accessToken");
-    window.localStorage.removeItem("omnichat.refreshToken");
-    window.localStorage.removeItem("omnichat.user");
-    clearAuthSessionCookies();
-    router.push("/login");
-  };
-
   if (isAuthGateLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#F7F7FA] to-[#EBEBFF] text-[#16182B]">
-        <RefreshCw className="h-8 w-8 animate-spin text-[#4636D7]" />
-      </div>
-    );
+    return <GateFallback />;
   }
 
   return (
-    <div className="h-screen overflow-y-auto bg-gradient-to-b from-[#F7F7FA] via-[#FCFCFD] to-[#EBEBFF] text-[#16182B] font-sans selection:bg-[#4636D7] selection:text-white relative overflow-x-hidden">
-      
-      {/* Background gradients */}
-      <div className="absolute top-1/4 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-[#ECEBFF] opacity-70 blur-3xl" />
-      <div className="absolute top-10 right-10 -z-10 h-96 w-96 rounded-full bg-blue-100/40 opacity-50 blur-3xl" />
-
-      <header className="relative z-10 border-b border-white/50 bg-white/70 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4636D7] to-[#8B5CF6] text-white shadow-md shadow-indigo-200">
-              <MessageSquare className="h-5.5 w-5.5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-[#16182B] flex items-center gap-2">
-                ChatWai 
-                <span className="text-violet-600 font-semibold text-xs bg-violet-50 px-2 py-0.5 rounded-full border border-violet-100">AI Monitor</span>
-              </h1>
-              <p className="text-[10px] text-slate-500 font-medium leading-none mt-1">Latency, errors, credits across all tenants</p>
-            </div>
+    <div className="h-full overflow-y-auto">
+      <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="font-heading text-2xl font-medium text-foreground">AI &amp; cost</h1>
+            <p className="text-sm text-muted-foreground">Provider health, latency and credits across every tenant. Refreshes every 30 seconds</p>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              className="border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold"
-              onClick={() => router.push("/super-admin")}
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Console
-            </Button>
-            <Button
-              variant="secondary"
-              className="border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold"
-              onClick={() => void loadData()}
-              disabled={isRefreshing}
-            >
-              <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-              Refresh
-            </Button>
-            <Button
-              variant="secondary"
-              className="border-rose-200 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white font-bold transition-all"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Sign Out
-            </Button>
-          </div>
+          <Button type="button" variant="secondary" onClick={() => void loadData()} disabled={isRefreshing}>
+            <RefreshCw aria-hidden="true" size={16} strokeWidth={1.5} className={`mr-1.5 ${isRefreshing ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
         </div>
-      </header>
-
-      <main className="relative z-10 mx-auto max-w-7xl space-y-6 px-6 py-8">
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 font-medium">
             {error}

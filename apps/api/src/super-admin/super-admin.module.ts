@@ -7,10 +7,12 @@ import { PrismaModule } from "../prisma/prisma.module";
 import { AuthModule } from "../auth/auth.module";
 import { IntegrationsAdminService } from "./integrations-admin.service";
 import { BackupModule } from "../backup/backup.module";
+import { ReportingModule } from "../reporting/reporting.module";
+import { PlatformConsoleService } from "./platform-console.service";
 
 @Module({
-  imports: [PrismaModule, AuthModule, BackupModule, AiModule],
+  imports: [PrismaModule, AuthModule, BackupModule, AiModule, ReportingModule],
   controllers: [SuperAdminController],
-  providers: [SuperAdminService, AiMonitorService, IntegrationsAdminService]
+  providers: [SuperAdminService, AiMonitorService, IntegrationsAdminService, PlatformConsoleService]
 })
 export class SuperAdminModule {}
