@@ -172,7 +172,23 @@ describe("AiReplyGeneratorService with the AI agent options", () => {
     expect(prompt).toContain("size: L");
     expect(prompt).not.toContain("empty:");
     expect(prompt).toContain("[เครื่องมือ]");
+    expect(prompt).not.toContain("ที่ไม่ใช่ข้อความ");
     expect(gemini.generateReply).not.toHaveBeenCalled();
+  });
+
+  it("tells the model what non-text media the customer just sent", async () => {
+    const gemini = scripted([{ text: "[CONFIDENCE: 0.9]\nมีไซซ์ M ค่ะ", toolCalls: [] }]);
+    const execute = jest.fn();
+
+    await createService(gemini).generate({
+      ...input,
+      mediaNotes: ["ลูกค้าส่งรูป: เสื้อสีแดง", "ลูกค้าส่งสติกเกอร์ ไม่ต้องตอบเรื่องสติกเกอร์"],
+      toolLoop: { tools: [tool], execute }
+    });
+
+    const prompt = gemini.generateWithTools.mock.calls[0]?.[0].systemPrompt ?? "";
+    expect(prompt).toContain("[สิ่งที่ลูกค้าส่งมาล่าสุดที่ไม่ใช่ข้อความ");
+    expect(prompt).toContain("- ลูกค้าส่งรูป: เสื้อสีแดง\n- ลูกค้าส่งสติกเกอร์ ไม่ต้องตอบเรื่องสติกเกอร์");
   });
 
   it("returns an empty reply without a confidence when a tool stopped the loop", async () => {

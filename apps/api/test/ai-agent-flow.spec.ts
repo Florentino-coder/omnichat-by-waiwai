@@ -18,6 +18,7 @@ import { PrismaService } from "../src/prisma/prisma.service";
 import { RealtimeService } from "../src/realtime/realtime.service";
 import { RedisService } from "../src/redis/redis.service";
 import { SlipService } from "../src/slip/slip.service";
+import { AiMediaService } from "../src/ai/agent/ai-media.service";
 import { createInMemoryPrisma, InMemoryPrisma, Row, seed } from "./helpers/in-memory-prisma";
 
 /**
@@ -145,6 +146,11 @@ function createWorld(script: Script = []) {
     handoff,
     slip as unknown as SlipService
   );
+  // Stage 11 B2: images are read through this; tests choose what each image looks like.
+  const media = {
+    isKnownSlip: jest.fn().mockResolvedValue(false),
+    readImage: jest.fn().mockResolvedValue({ kind: "image", description: "รูปเสื้อสีแดง ไซซ์ M" })
+  };
   const orchestrator = new AiAgentOrchestratorService(
     prisma as unknown as PrismaService,
     redis as unknown as RedisService,
@@ -154,10 +160,11 @@ function createWorld(script: Script = []) {
     realtime as unknown as RealtimeService,
     handoff,
     tools,
-    hybrid as unknown as AiHybridDraftService
+    hybrid as unknown as AiHybridDraftService,
+    media as unknown as AiMediaService
   );
 
-  return { prisma, redis, llm, generator, sent, lineReply, realtime, knowledge, slip, hybrid, handoff, tools, orchestrator };
+  return { prisma, redis, llm, generator, sent, lineReply, realtime, knowledge, slip, hybrid, handoff, tools, media, orchestrator };
 }
 
 type TenantFixture = {
@@ -799,6 +806,145 @@ describe("Stage 11 AI agent flow (in-memory e2e)", () => {
       expect(audits(world, AuditAction.AI_HANDBACK_TO_AI)[0]).toEqual(
         expect.objectContaining({ userId: null, metadata: expect.objectContaining({ trigger: "timeout" }) })
       );
+    });
+  });
+
+  describe("media (B2)", () => {
+    function seedMedia(world: World, fixture: TenantFixture, type: string, externalMessageId: string, offsetMs = 1) {
+      return seed(world.prisma, "message", {
+        tenantId: fixture.tenantId,
+        conversationId: fixture.conversation.id,
+        direction: "INBOUND",
+        type,
+        text: null,
+        externalMessageId,
+        sentAt: new Date(),
+        createdAt: new Date(Date.now() + offsetMs)
+      });
+    }
+
+    function promptInput(world: World) {
+      return (world.generator.generate as jest.Mock).mock.calls[0]?.[0];
+    }
+
+    it("stays quiet for a sticker on its own", async () => {
+      const world = createWorld([reply(0.99, "should not send")]);
+      const a = seedTenant(world.prisma, "a", { text: "" });
+      seedMedia(world, a, "STICKER", "stk-1");
+
+      expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "skipped", reason: "sticker_only" });
+      expect(world.llm.calls).toBe(0);
+      expect(world.sent).toHaveLength(0);
+    });
+
+    it("answers text sent with a sticker and tells the model about the sticker", async () => {
+      const world = createWorld([reply(0.95, "เปิด 9 โมงค่ะ")]);
+      const a = seedTenant(world.prisma, "a");
+      seedMedia(world, a, "STICKER", "stk-1");
+
+      expect(await world.orchestrator.run(job(a))).toEqual(expect.objectContaining({ outcome: "replied" }));
+      expect(promptInput(world).mediaNotes).toEqual(["ลูกค้าส่งสติกเกอร์ ไม่ต้องตอบเรื่องสติกเกอร์"]);
+      expect(world.media.readImage).not.toHaveBeenCalled();
+    });
+
+    it("hands voice, video and files to a person with a summary", async () => {
+      const world = createWorld([reply(0.99, "no")]);
+      const a = seedTenant(world.prisma, "a", { text: "ฟังอันนี้หน่อย" });
+      seedMedia(world, a, "AUDIO", "aud-1");
+      seedMedia(world, a, "VIDEO", "vid-1", 2);
+
+      expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "handed_off", reason: "media" });
+      expect(world.llm.calls).toBe(0);
+      const row = conversationRow(world, a);
+      expect(row).toEqual(expect.objectContaining({ handler: "HUMAN", handoffReason: "media" }));
+      expect(row.handoffSummary).toContain("ข้อความเสียง และวิดีโอ");
+      expect(row.handoffSummary).toContain("ฟังอันนี้หน่อย");
+    });
+
+    it("describes an image for the reply and charges one extra credit", async () => {
+      const world = createWorld([reply(0.92, "มีไซซ์ M ค่ะ")]);
+      const a = seedTenant(world.prisma, "a", { text: "ตัวนี้มีไซซ์ไหม" });
+      seedMedia(world, a, "IMAGE", "img-1");
+
+      expect(await world.orchestrator.run(job(a))).toEqual(expect.objectContaining({ outcome: "replied" }));
+      expect(world.media.readImage).toHaveBeenCalledWith(a.tenantId, a.conversation.id, "img-1");
+      expect(promptInput(world).mediaNotes).toEqual(["ลูกค้าส่งรูป: รูปเสื้อสีแดง ไซซ์ M"]);
+      expect(world.prisma.aiAgentRun.rows[0].creditsUsed).toBe(2);
+      expect(world.prisma.usageCounter.rows[0].value).toBe(2);
+    });
+
+    it("answers an image sent without text", async () => {
+      const world = createWorld([reply(0.9, "สวยมากค่ะ มีสีแดงไซซ์ M ค่ะ")]);
+      const a = seedTenant(world.prisma, "a", { text: "" });
+      seedMedia(world, a, "IMAGE", "img-1");
+
+      expect(await world.orchestrator.run(job(a))).toEqual(expect.objectContaining({ outcome: "replied" }));
+      expect(world.sent).toHaveLength(1);
+    });
+
+    it("leaves a known slip to the slip pipeline without reading it", async () => {
+      const world = createWorld([reply(0.99, "no")]);
+      const a = seedTenant(world.prisma, "a", { text: "" });
+      seedMedia(world, a, "IMAGE", "slip-1");
+      world.media.isKnownSlip.mockResolvedValue(true);
+
+      expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "skipped", reason: "slip_handled" });
+      expect(world.media.readImage).not.toHaveBeenCalled();
+      expect(world.llm.calls).toBe(0);
+      expect(world.prisma.usageCounter.rows[0].value).toBe(0);
+    });
+
+    it("skips when vision says the image is a slip, but still answers text that came with it", async () => {
+      const world = createWorld([reply(0.95, "รับทราบค่ะ ระบบกำลังตรวจสลิปให้ค่ะ")]);
+      const a = seedTenant(world.prisma, "a", { text: "" });
+      seedMedia(world, a, "IMAGE", "slip-1");
+      world.media.readImage.mockResolvedValue({ kind: "slip" });
+      expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "skipped", reason: "slip_handled" });
+
+      const second = createWorld([reply(0.95, "รับทราบค่ะ ระบบกำลังตรวจสลิปให้ค่ะ")]);
+      const b = seedTenant(second.prisma, "b", { text: "โอนแล้วนะคะ" });
+      seedMedia(second, b, "IMAGE", "slip-2");
+      second.media.readImage.mockResolvedValue({ kind: "slip" });
+      expect(await second.orchestrator.run(job(b))).toEqual(expect.objectContaining({ outcome: "replied" }));
+      expect(promptInput(second).mediaNotes).toEqual([
+        "ลูกค้าส่งสลิปโอนเงินด้วย ระบบตรวจสลิปจะตรวจให้ ห้ามยืนยันยอดเงินหรือสถานะการชำระเงินเอง"
+      ]);
+    });
+
+    it("hands off when the image cannot be read", async () => {
+      const world = createWorld([reply(0.99, "no")]);
+      const a = seedTenant(world.prisma, "a", { text: "ดูรูปนี้หน่อย" });
+      seedMedia(world, a, "IMAGE", "img-1");
+      world.media.readImage.mockRejectedValue(new Error("LINE content download failed: 404"));
+
+      expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "handed_off", reason: "media" });
+      expect(world.llm.calls).toBe(0);
+      expect(conversationRow(world, a).handoffSummary).toContain("AI เปิดหรืออ่านรูปไม่ได้");
+      expect(world.prisma.usageCounter.rows[0].value).toBe(0);
+    });
+
+    it("hands off with plan_limit when there is no credit left for the image", async () => {
+      const world = createWorld([reply(0.99, "no")]);
+      const a = seedTenant(world.prisma, "a", { credits: 1, used: 0, text: "ตัวนี้ราคาเท่าไหร่" });
+      seedMedia(world, a, "IMAGE", "img-1");
+
+      expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "handed_off", reason: "plan_limit" });
+      expect(world.media.readImage).not.toHaveBeenCalled();
+      expect(audits(world, AuditAction.PLAN_LIMIT_EXCEEDED)[0].metadata).toEqual(
+        expect.objectContaining({ triggeredBy: "ai_agent_vision" })
+      );
+      expect(world.prisma.usageCounter.rows[0].value).toBe(0);
+    });
+
+    it("reads at most the two newest images of a burst", async () => {
+      const world = createWorld([reply(0.9, "ค่ะ")]);
+      const a = seedTenant(world.prisma, "a", { text: "แบบไหนดี" });
+      seedMedia(world, a, "IMAGE", "img-1", 1);
+      seedMedia(world, a, "IMAGE", "img-2", 2);
+      seedMedia(world, a, "IMAGE", "img-3", 3);
+
+      await world.orchestrator.run(job(a));
+      expect(world.media.readImage.mock.calls.map((call) => call[2])).toEqual(["img-2", "img-3"]);
     });
   });
 });

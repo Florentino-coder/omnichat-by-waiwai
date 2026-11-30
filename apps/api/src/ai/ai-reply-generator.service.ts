@@ -221,7 +221,8 @@ export class AiReplyGeneratorService {
       includeConfidence,
       agentProfile,
       includeCustomerAttributes,
-      toolLoop
+      toolLoop,
+      mediaNotes
     } = input;
 
     const conversation = await this.prisma.conversation.findFirst({
@@ -418,6 +419,12 @@ export class AiReplyGeneratorService {
 
     if (agentProfile) {
       compiledPromptWithInstructions += buildAgentProfileInstruction(agentProfile);
+    }
+
+    if (mediaNotes && mediaNotes.length > 0) {
+      compiledPromptWithInstructions +=
+        "\n\n[สิ่งที่ลูกค้าส่งมาล่าสุดที่ไม่ใช่ข้อความ (ในประวัติแชทจะแสดงเป็น [Media/Attachment])]\n" +
+        mediaNotes.map((note) => `- ${note}`).join("\n");
     }
 
     if (includeCustomerAttributes) {

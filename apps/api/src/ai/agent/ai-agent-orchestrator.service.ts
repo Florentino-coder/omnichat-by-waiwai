@@ -38,7 +38,39 @@ import { AI_AGENT_LOCK_TTL_SECONDS, HandoffReason } from "./ai-agent.constants";
 import { AiAgentJobData } from "./ai-agent-queue.service";
 import { AiAgentToolsService, createToolRunState } from "./ai-agent-tools.service";
 import { AiHandoffService, HandoffDraft } from "./ai-handoff.service";
+import { AiMediaService, ImageReading, MAX_IMAGES_PER_RUN } from "./ai-media.service";
 import { CONVERSATION_UPDATED_EVENT } from "./conversation-handler.util";
+
+/** Customer media the AI cannot read: always handed to a person. */
+const UNSUPPORTED_MEDIA_TYPES: MessageType[] = [MessageType.AUDIO, MessageType.VIDEO, MessageType.FILE];
+
+type PendingMedia = {
+  images: Array<{ id: string; externalMessageId: string }>;
+  stickers: number;
+  unsupported: MessageType[];
+};
+
+type MediaReadResult =
+  | { status: "ok"; notes: string[] }
+  | { status: "slip_only" }
+  | { status: "failed" }
+  | { status: "no_credit" };
+
+const MEDIA_TYPE_LABELS: Partial<Record<MessageType, string>> = {
+  [MessageType.AUDIO]: "ข้อความเสียง",
+  [MessageType.VIDEO]: "วิดีโอ",
+  [MessageType.FILE]: "ไฟล์"
+};
+
+/** Handoff summary for media the AI cannot read, e.g. "ลูกค้าส่งข้อความเสียง และวิดีโอ ...". */
+export function describeUnsupportedMedia(types: MessageType[], customerText: string): string {
+  const labels = [...new Set(types.map((type) => MEDIA_TYPE_LABELS[type] ?? "ไฟล์"))];
+  const text = customerText.trim();
+  return [
+    `ลูกค้าส่ง${labels.join(" และ")}ที่ AI เปิดไม่ได้ กรุณาเปิดดูในแชทและตอบลูกค้า`,
+    ...(text ? [`ข้อความล่าสุด: "${text.slice(0, 200)}"`] : [])
+  ].join("\n");
+}
 
 export type AiAgentRunResult = {
   outcome: "replied" | "handed_off" | "skipped" | "failed";
@@ -59,6 +91,7 @@ type RunMetrics = {
 type InboundSnapshot = {
   latestMessageId: string;
   customerText: string;
+  media: PendingMedia;
 };
 
 type RunContext = {
@@ -66,6 +99,7 @@ type RunContext = {
   conversationId: string;
   inboundMessageId: string;
   customerText: string;
+  media: PendingMedia;
   runId: string;
   metrics: RunMetrics;
 };
@@ -94,7 +128,8 @@ export class AiAgentOrchestratorService {
     private readonly realtimeService: RealtimeService,
     private readonly handoffService: AiHandoffService,
     private readonly toolsService: AiAgentToolsService,
-    private readonly hybridDraftService?: AiHybridDraftService
+    private readonly hybridDraftService?: AiHybridDraftService,
+    private readonly mediaService?: AiMediaService
   ) {}
 
   /** One AI agent turn for a conversation. Safe to call twice for the same message. */
@@ -188,6 +223,7 @@ export class AiAgentOrchestratorService {
       conversationId: job.conversationId,
       inboundMessageId: inbound.latestMessageId,
       customerText: inbound.customerText,
+      media: inbound.media,
       runId,
       metrics: { creditsUsed: 0 }
     };
@@ -270,7 +306,9 @@ export class AiAgentOrchestratorService {
       return this.skip(ctx, "tenant_suspended");
     }
 
-    if (!ctx.customerText.trim()) {
+    const hasMedia =
+      ctx.media.images.length > 0 || ctx.media.stickers > 0 || ctx.media.unsupported.length > 0;
+    if (!ctx.customerText.trim() && !hasMedia) {
       return this.skip(ctx, "non_text");
     }
 
@@ -309,14 +347,28 @@ export class AiAgentOrchestratorService {
       return this.skip(ctx, "paused");
     }
 
+    // A sticker on its own needs no answer; with text it only adds context.
+    if (!ctx.customerText.trim() && ctx.media.images.length === 0 && ctx.media.unsupported.length === 0) {
+      return this.skip(ctx, "sticker_only");
+    }
+
+    // Voice, video and files: the AI cannot read them, so a person takes the chat.
+    if (ctx.media.unsupported.length > 0) {
+      return this.handOff(ctx, "media", { summary: describeUnsupportedMedia(ctx.media.unsupported, ctx.customerText) });
+    }
+
     return runWithAiCredit<AiAgentRunResult>(
       this.prisma,
       ctx.tenantId,
       tenant.planId,
       async (credit) => {
+        let replyCreditCounted = false;
         const consume = () => {
           credit.consume();
-          ctx.metrics.creditsUsed = 1;
+          if (!replyCreditCounted) {
+            replyCreditCounted = true;
+            ctx.metrics.creditsUsed += 1;
+          }
         };
 
         if (conversation.aiTurnCount >= settings.aiMaxTurnsBeforeHandoff) {
@@ -340,7 +392,29 @@ export class AiAgentOrchestratorService {
           return this.skip(ctx, "rate_limited");
         }
 
-        const provider = (settings.aiProvider || process.env.LLM_PROVIDER || "gemini").toLowerCase();
+        let mediaNotes: string[] = [];
+        if (ctx.media.images.length > 0 || ctx.media.stickers > 0) {
+          const media = await this.readMedia(ctx, tenant.planId);
+          if (media.status === "slip_only") {
+            return this.skip(ctx, "slip_handled");
+          }
+          if (media.status === "no_credit") {
+            await this.audit(ctx, AuditAction.PLAN_LIMIT_EXCEEDED, {
+              metric: "ai_credits",
+              planId: tenant.planId,
+              triggeredBy: "ai_agent_vision"
+            });
+            return this.handOff(ctx, "plan_limit");
+          }
+          if (media.status === "failed") {
+            return this.handOff(ctx, "media", {
+              summary: "ลูกค้าส่งรูปมา แต่ AI เปิดหรืออ่านรูปไม่ได้ กรุณาเปิดดูรูปในแชทและตอบลูกค้า"
+            });
+          }
+          mediaNotes = media.notes;
+        }
+
+        const provider =(settings.aiProvider || process.env.LLM_PROVIDER || "gemini").toLowerCase();
         const toolState = createToolRunState();
         const enabledTools = settings.aiEnabledTools ?? [];
         const toolContext = {
@@ -365,6 +439,7 @@ export class AiAgentOrchestratorService {
           extraInstructions: settings.aiAutoReplyInstructions,
           includeConfidence: true,
           agentProfile: { name: settings.aiAgentName, persona: settings.aiAgentPersona },
+          ...(mediaNotes.length > 0 ? { mediaNotes } : {}),
           includeCustomerAttributes: true,
           ...(tools.length > 0
             ? {
@@ -519,7 +594,7 @@ export class AiAgentOrchestratorService {
   private async handOff(
     ctx: RunContext,
     reason: HandoffReason,
-    extra: { draft?: HandoffDraft; matchedKeywords?: string[]; notifyCustomer?: boolean } = {}
+    extra: { draft?: HandoffDraft; matchedKeywords?: string[]; notifyCustomer?: boolean; summary?: string } = {}
   ): Promise<AiAgentRunResult> {
     await this.handoffService.handoff({
       tenantId: ctx.tenantId,
@@ -583,22 +658,99 @@ export class AiAgentOrchestratorService {
         conversationId,
         direction: MessageDirection.INBOUND,
         deletedAt: null,
-        type: MessageType.TEXT,
         ...(lastOutbound ? { createdAt: { gt: lastOutbound.createdAt } } : {})
       },
       orderBy: { createdAt: "desc" },
       take: 10,
-      select: { text: true }
+      select: { id: true, type: true, text: true, externalMessageId: true }
     });
+
+    const ordered = pending.reverse();
+    const media: PendingMedia = { images: [], stickers: 0, unsupported: [] };
+    for (const message of ordered) {
+      if (message.type === MessageType.IMAGE && message.externalMessageId) {
+        media.images.push({ id: message.id, externalMessageId: message.externalMessageId });
+      } else if (message.type === MessageType.STICKER) {
+        media.stickers += 1;
+      } else if (UNSUPPORTED_MEDIA_TYPES.includes(message.type)) {
+        media.unsupported.push(message.type);
+      }
+    }
 
     return {
       latestMessageId: latest.id,
-      customerText: pending
-        .reverse()
+      customerText: ordered
+        .filter((message) => message.type === MessageType.TEXT)
         .map((message) => message.text?.trim() ?? "")
         .filter(Boolean)
-        .join("\n")
+        .join("\n"),
+      media
     };
+  }
+
+  /**
+   * Stage 11 B2: images become short descriptions for the reply prompt (one extra
+   * AI credit each). Slips are left to the slip pipeline, which acknowledges them.
+   */
+  private async readMedia(ctx: RunContext, planId: string): Promise<MediaReadResult> {
+    const notes: string[] = [];
+    let slips = 0;
+    let described = 0;
+
+    for (const image of ctx.media.images.slice(-MAX_IMAGES_PER_RUN)) {
+      if (!this.mediaService) {
+        return { status: "failed" };
+      }
+      const mediaService = this.mediaService;
+      if (await mediaService.isKnownSlip(ctx.tenantId, ctx.conversationId, image.externalMessageId)) {
+        slips += 1;
+        continue;
+      }
+
+      const reading = await runWithAiCredit<ImageReading | "no_credit">(
+        this.prisma,
+        ctx.tenantId,
+        planId,
+        async (credit) => {
+          const result = await mediaService.readImage(ctx.tenantId, ctx.conversationId, image.externalMessageId);
+          credit.consume();
+          ctx.metrics.creditsUsed += 1;
+          return result;
+        },
+        async () => "no_credit" as const
+      ).catch((error: unknown) => {
+        this.logger.warn(
+          `Could not read image ${image.id} for conversation ${ctx.conversationId}: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        );
+        return null;
+      });
+
+      if (reading === "no_credit") {
+        return { status: "no_credit" };
+      }
+      if (!reading) {
+        return { status: "failed" };
+      }
+      if (reading.kind === "slip") {
+        slips += 1;
+        continue;
+      }
+      described += 1;
+      notes.push(`ลูกค้าส่งรูป: ${reading.description}`);
+    }
+
+    if (slips > 0 && described === 0 && !ctx.customerText.trim()) {
+      return { status: "slip_only" };
+    }
+    if (slips > 0) {
+      notes.push("ลูกค้าส่งสลิปโอนเงินด้วย ระบบตรวจสลิปจะตรวจให้ ห้ามยืนยันยอดเงินหรือสถานะการชำระเงินเอง");
+    }
+    if (ctx.media.stickers > 0) {
+      notes.push("ลูกค้าส่งสติกเกอร์ ไม่ต้องตอบเรื่องสติกเกอร์");
+    }
+    return { status: "ok", notes };
   }
 
   private async hasRecentOutbound(ctx: RunContext): Promise<boolean> {
