@@ -55,6 +55,7 @@ export class ReportingService {
       totalMessages,
       inboundMessages,
       outboundMessages,
+      conversationsWithInbound,
     ] = await Promise.all([
       // Total conversations created in range
       this.prisma.conversation.count({
@@ -108,6 +109,16 @@ export class ReportingService {
           deletedAt: null,
         },
       }),
+      // Chats a customer wrote in during the range, opened then or earlier
+      this.prisma.message.groupBy({
+        by: ["conversationId"],
+        where: {
+          tenantId,
+          direction: MessageDirection.INBOUND,
+          createdAt: { gte: fromDate, lte: toDate },
+          deletedAt: null,
+        },
+      }),
     ]);
 
     return {
@@ -117,6 +128,7 @@ export class ReportingService {
       totalMessages,
       inboundMessages,
       outboundMessages,
+      conversationsWithInbound: conversationsWithInbound.length,
     };
   }
 

@@ -63,20 +63,20 @@ function formatDateTime(value: string | null): string {
 function statusBadge(status: string) {
   if (status === "SUCCESS") {
     return (
-      <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+      <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
         Success
       </Badge>
     );
   }
   if (status === "FAILED") {
     return (
-      <Badge className="bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
+      <Badge className="bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold">
         Failed
       </Badge>
     );
   }
   return (
-    <Badge className="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+    <Badge className="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold">
       Running
     </Badge>
   );
@@ -84,12 +84,12 @@ function statusBadge(status: string) {
 
 function healthTone(status: BackupHealth["status"]): string {
   if (status === "healthy") {
-    return "text-emerald-600 font-bold";
+    return "text-emerald-600 font-semibold";
   }
   if (status === "degraded") {
-    return "text-amber-600 font-bold";
+    return "text-amber-600 font-semibold";
   }
-  return "text-rose-600 font-bold";
+  return "text-rose-600 font-semibold";
 }
 
 export default function SuperAdminBackupsPage() {
@@ -156,12 +156,12 @@ export default function SuperAdminBackupsPage() {
           <p className="text-sm text-muted-foreground">Database backups for the whole platform</p>
         </div>
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="bg-white/80 border-[#DEDDE6]/50 shadow-md p-5 rounded-2xl backdrop-blur-md text-[#16182B]">
+          <Card className="bg-white/80 border-border shadow-md p-5 rounded-xl text-foreground">
             <div className="flex items-center gap-3 mb-3">
               <Database className="h-5 w-5 text-sky-500" />
-              <h2 className="font-bold text-sm text-slate-500 uppercase tracking-wider">Health</h2>
+              <h2 className="font-semibold text-sm text-slate-500r">Health</h2>
             </div>
-            <p className={`text-2xl font-extrabold capitalize ${health ? healthTone(health.status) : "text-slate-400"}`}>
+            <p className={`text-2xl font-semibold capitalize ${health ? healthTone(health.status) : "text-slate-400"}`}>
               {health?.status ?? "loading"}
             </p>
             <p className="text-xs text-slate-400 font-medium mt-2">
@@ -169,12 +169,12 @@ export default function SuperAdminBackupsPage() {
             </p>
           </Card>
 
-          <Card className="bg-white/80 border-[#DEDDE6]/50 shadow-md p-5 rounded-2xl md:col-span-2 backdrop-blur-md text-[#16182B]">
+          <Card className="bg-white/80 border-border shadow-md p-5 rounded-xl md:col-span-2 text-foreground">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <HardDrive className="h-5 w-5 text-indigo-500" />
-                  <h2 className="font-bold text-sm text-slate-500 uppercase tracking-wider">Backup Bucket</h2>
+                  <HardDrive className="h-5 w-5 text-primary" />
+                  <h2 className="font-semibold text-sm text-slate-500r">Backup Bucket</h2>
                 </div>
                 <p className="font-mono text-sm text-slate-700 font-semibold">{health?.backupBucket ?? "chatwai-backups"}</p>
                 <p className="text-xs text-slate-400 font-medium mt-2">
@@ -184,7 +184,7 @@ export default function SuperAdminBackupsPage() {
               <Button
                 onClick={() => void handleTriggerBackup()}
                 disabled={isTriggering}
-                className="bg-[#4636D7] hover:bg-[#382BB5] text-white font-semibold rounded-xl flex items-center gap-2 shadow-md shadow-indigo-200"
+                className="bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl flex items-center gap-2 shadow-md"
               >
                 <Play size={14} />
                 {isTriggering ? "Running..." : "Run Manual Backup"}
@@ -207,25 +207,25 @@ export default function SuperAdminBackupsPage() {
           </div>
         ) : null}
 
-        <Card className="bg-white/80 border-[#DEDDE6]/50 shadow-xl p-6 rounded-2xl backdrop-blur-md">
+        <Card className="bg-white/80 border-border shadow-xl p-6 rounded-xl">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-base font-bold text-[#16182B]">Recent Backup Runs</h2>
+              <h2 className="text-base font-semibold text-foreground">Recent Backup Runs</h2>
               <p className="text-xs text-slate-500">Scheduled daily/weekly/monthly plus manual triggers</p>
             </div>
             <button
               onClick={() => void loadBackupOps()}
-              className="p-2 text-slate-500 hover:text-[#4636D7] hover:bg-slate-100 rounded-xl transition-all border border-slate-200/60"
+              className="p-2 text-slate-500 hover:text-primary hover:bg-slate-100 rounded-xl transition-colors border border-slate-200/60"
               title="Refresh"
               disabled={isLoading}
             >
-              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin text-[#4636D7]" : ""}`} />
+              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin text-primary" : ""}`} />
             </button>
           </div>
 
           {isLoading && runs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-slate-400 text-xs font-medium">
-              <RefreshCw className="h-8 w-8 animate-spin text-[#4636D7]/50 mb-3" />
+              <RefreshCw className="h-8 w-8 animate-spin text-primary/50 mb-3" />
               Loading backup runs...
             </div>
           ) : runs.length === 0 ? (
@@ -239,10 +239,10 @@ export default function SuperAdminBackupsPage() {
               const paginatedRuns = runs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
               return (
                 <>
-                  <div className="overflow-x-auto border border-[#DEDDE6]/60 rounded-xl shadow-sm">
+                  <div className="overflow-x-auto border border-border rounded-xl shadow-sm">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-[#DEDDE6]/60 text-slate-500 font-bold">
+                        <tr className="bg-slate-50 border-b border-border text-slate-500 font-semibold">
                           <th className="px-4 py-3">Type</th>
                           <th className="px-4 py-3">Status</th>
                           <th className="px-4 py-3">R2 Key</th>
@@ -254,7 +254,7 @@ export default function SuperAdminBackupsPage() {
                       <tbody className="bg-white divide-y divide-slate-100">
                         {paginatedRuns.map((run) => (
                           <tr key={run.id} className="hover:bg-slate-50/50 transition-colors text-slate-700">
-                            <td className="px-4 py-3 font-semibold text-[#16182B]">{run.runType}</td>
+                            <td className="px-4 py-3 font-semibold text-foreground">{run.runType}</td>
                             <td className="px-4 py-3">{statusBadge(run.status)}</td>
                             <td className="px-4 py-3 font-mono text-[10px] text-slate-500">{run.r2Key ?? "-"}</td>
                             <td className="px-4 py-3 text-slate-600 font-semibold">{formatBytes(run.sizeBytes)}</td>
@@ -268,7 +268,7 @@ export default function SuperAdminBackupsPage() {
 
                   {/* Pagination Controls */}
                   {totalPages > 1 && (
-                    <div className="flex items-center justify-between gap-4 pt-4 mt-4 border-t border-[#DEDDE6]/50 text-xs">
+                    <div className="flex items-center justify-between gap-4 pt-4 mt-4 border-t border-border text-xs">
                       <span className="text-slate-500 font-medium">
                         Showing {((currentPage - 1) * itemsPerPage) + 1} - {Math.min(currentPage * itemsPerPage, runs.length)} of {runs.length} runs
                       </span>
@@ -276,7 +276,7 @@ export default function SuperAdminBackupsPage() {
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold px-3 py-1.5 h-auto rounded-lg disabled:opacity-50 disabled:pointer-events-none"
+                          className="border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-3 py-1.5 h-auto rounded-lg disabled:opacity-50 disabled:pointer-events-none"
                           disabled={currentPage === 1}
                           onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                         >
@@ -288,7 +288,7 @@ export default function SuperAdminBackupsPage() {
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold px-3 py-1.5 h-auto rounded-lg disabled:opacity-50 disabled:pointer-events-none"
+                          className="border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-3 py-1.5 h-auto rounded-lg disabled:opacity-50 disabled:pointer-events-none"
                           disabled={currentPage === totalPages}
                           onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                         >

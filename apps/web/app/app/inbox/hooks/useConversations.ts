@@ -4,6 +4,23 @@ import type { InboxConversation } from "../inbox-client";
 
 const CONVERSATION_PAGE_SIZE = 10;
 
+export type HandlerCounts = { awaitingHuman: number; aiHandling: number };
+
+/** Filters the API applies itself, so they cover every chat and not only the loaded page. */
+export function serverFilterQuery(filter: string): string {
+  if (filter === "handoff") return "&view=handoff";
+  if (filter === "ai") return "&handler=AI";
+  return "";
+}
+
+function isHandlerCounts(value: unknown): value is HandlerCounts {
+  return (
+    Boolean(value) &&
+    typeof (value as HandlerCounts).awaitingHuman === "number" &&
+    typeof (value as HandlerCounts).aiHandling === "number"
+  );
+}
+
 export function useConversations({
   initialConversations,
   onConversationsLoaded,
@@ -21,7 +38,10 @@ export function useConversations({
   
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
-  
+  const [handlerCounts, setHandlerCounts] = useState<HandlerCounts | null>(null);
+  const activeFilterRef = useRef(activeFilter);
+  activeFilterRef.current = activeFilter;
+
   const conversationsHydratedRef = useRef(initialConversations.length > 0);
   const conversationsRef = useRef<InboxConversation[]>(initialConversations);
   const isMountedRef = useRef(false);
@@ -45,8 +65,15 @@ export function useConversations({
       setError(null);
       try {
         const offset = options?.offset ?? 0;
+        if (!options?.append) {
+          void apiFetch<unknown>("/api/v1/inbox/handler-counts")
+            .then((counts) => {
+              if (isMountedRef.current && isHandlerCounts(counts)) setHandlerCounts(counts);
+            })
+            .catch(() => undefined);
+        }
         const data = await apiFetch<InboxConversation[]>(
-          `/api/v1/inbox/conversations?limit=${CONVERSATION_PAGE_SIZE}&offset=${offset}`
+          `/api/v1/inbox/conversations?limit=${CONVERSATION_PAGE_SIZE}&offset=${offset}${serverFilterQuery(activeFilterRef.current)}`
         );
         if (!isMountedRef.current) {
           return;
@@ -85,7 +112,17 @@ export function useConversations({
     [onConversationsLoaded, onStateUpdateTrace]
   );
 
+  // Switching into or out of a server-side filter reloads the list from the first page.
+  const previousServerQueryRef = useRef(serverFilterQuery(activeFilter));
+  useEffect(() => {
+    const next = serverFilterQuery(activeFilter);
+    if (next === previousServerQueryRef.current) return;
+    previousServerQueryRef.current = next;
+    void loadConversations();
+  }, [activeFilter, loadConversations]);
+
   return {
+    handlerCounts,
     conversations,
     setConversations,
     conversationsRef,

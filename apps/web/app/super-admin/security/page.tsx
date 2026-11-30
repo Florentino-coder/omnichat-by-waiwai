@@ -103,10 +103,10 @@ export default function SuperAdminSecurityPage() {
       <div className="flex min-h-full items-center justify-center">
         <Card className="w-full max-w-md space-y-5 bg-white p-6">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 text-[#4636D7]" aria-hidden="true" />
-            <h1 className="font-heading text-lg font-semibold text-[#16182B]">Set up two-factor authentication</h1>
+            <ShieldCheck className="h-6 w-6 text-primary" aria-hidden="true" />
+            <h1 className="font-heading text-lg font-semibold text-foreground">Set up two-factor authentication</h1>
           </div>
-          <p className="text-sm text-[#767A8C]">
+          <p className="text-sm text-muted-foreground">
             The platform console can reach every tenant, so it requires an authenticator app such as Google
             Authenticator.
           </p>
@@ -114,7 +114,7 @@ export default function SuperAdminSecurityPage() {
           {otpauthUri ? (
             <form className="space-y-4" onSubmit={(event) => void onVerify(event)}>
               <div className="space-y-2">
-                <p className="text-sm font-medium text-[#16182B]">1. Scan this code with your authenticator app</p>
+                <p className="text-sm font-medium text-foreground">1. Scan this code with your authenticator app</p>
                 {qrDataUrl ? (
                   // A data URL generated on this page, which next/image cannot optimize.
                   // eslint-disable-next-line @next/next/no-img-element
@@ -126,11 +126,11 @@ export default function SuperAdminSecurityPage() {
                     className="mx-auto rounded-lg border border-slate-200"
                   />
                 ) : null}
-                <p className="text-xs text-[#767A8C]">Can't scan it? Enter this setup key instead:</p>
-                <p className="rounded-lg bg-[#F6F5FA] p-3 font-mono text-sm break-all" data-testid="totp-secret">
+                <p className="text-xs text-muted-foreground">Can't scan it? Enter this setup key instead:</p>
+                <p className="rounded-lg bg-secondary p-3 font-mono text-sm break-all" data-testid="totp-secret">
                   {readSecret(otpauthUri)}
                 </p>
-                <a className="text-xs font-medium text-[#4636D7] underline" href={otpauthUri}>
+                <a className="text-xs font-medium text-primary underline" href={otpauthUri}>
                   Open in authenticator app
                 </a>
               </div>

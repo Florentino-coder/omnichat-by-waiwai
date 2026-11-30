@@ -28,7 +28,7 @@ export function ChatInput({ value, channelLabel, disabled = false, onChange, onS
       </div>
       <div className="flex items-end gap-3 p-4">
         <textarea
-          className="min-h-12 flex-1 resize-none rounded-[14px] border-2 border-[#C9C7D1] bg-secondary px-5 py-3 text-base outline-none focus:border-primary"
+          className="min-h-12 flex-1 resize-none rounded-[14px] border-2 border-border bg-secondary px-5 py-3 text-base outline-none focus:border-primary"
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
           placeholder="พิมพ์ข้อความตอบกลับ..."

@@ -261,7 +261,7 @@ export function QuickReplyManager() {
             setReplyTab("shared");
             cancelEdit();
           }}
-          className={`pb-2 px-4 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
+          className={`pb-2 px-4 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
             replyTab === "shared"
               ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
@@ -275,7 +275,7 @@ export function QuickReplyManager() {
             setReplyTab("personal");
             cancelEdit();
           }}
-          className={`pb-2 px-4 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
+          className={`pb-2 px-4 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
             replyTab === "personal"
               ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
@@ -287,7 +287,7 @@ export function QuickReplyManager() {
 
       {/* Form Card (Hide if Shared tab and user is not Owner/Admin) */}
       {(replyTab === "personal" || canManageShared) ? (
-        <form className="grid gap-4 rounded-xl border border-[#DEDDE6]/80 bg-white p-5 shadow-sm" onSubmit={saveReply}>
+        <form className="grid gap-4 rounded-xl border border-border bg-white p-5 shadow-sm" onSubmit={saveReply}>
           <div className="grid gap-2">
             <Label htmlFor="quick-reply-title">
               {locale === "th" ? "หัวข้อคำตอบด่วน" : "Quick Reply title"}
@@ -374,7 +374,7 @@ export function QuickReplyManager() {
           </div>
 
           {form.imageUrl.trim() && (
-            <div className="flex flex-col gap-1.5 p-2 rounded-lg border border-border bg-[#F7F6FB] max-w-sm">
+            <div className="flex flex-col gap-1.5 p-2 rounded-lg border border-border bg-surface max-w-sm">
               <span className="text-xs text-muted-foreground">Image Preview:</span>
               <img
                 src={form.imageUrl.trim()}
@@ -403,8 +403,8 @@ export function QuickReplyManager() {
       ) : (
         <div className="rounded-xl border border-warning/20 bg-warning/5 p-4 text-sm text-warning-strong font-medium">
           {locale === "th"
-            ? "⚠️ เฉพาะเจ้าของ (Owner) หรือผู้จัดระบบ (Admin) เท่านั้นที่สามารถสร้างและแก้ไขคำตอบด่วนส่วนรวมได้"
-            : "⚠️ Only owners and administrators can manage shared quick replies."}
+            ? "เฉพาะเจ้าของ (Owner) หรือผู้จัดระบบ (Admin) เท่านั้นที่สามารถสร้างและแก้ไขคำตอบด่วนส่วนรวมได้"
+            : "Only owners and administrators can manage shared quick replies."}
         </div>
       )}
 
@@ -422,7 +422,7 @@ export function QuickReplyManager() {
         {replies.map((reply) => (
           <div
             key={reply.id}
-            className="flex items-start justify-between gap-3 rounded-xl border border-border bg-white p-4 hover:shadow-sm transition-all"
+            className="flex items-start justify-between gap-3 rounded-xl border border-border bg-white p-4 hover:shadow-sm transition-colors"
           >
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -432,19 +432,19 @@ export function QuickReplyManager() {
 
                 {/* Badge tags for quick metadata identification */}
                 {reply.shortcutKey && (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#EBF5FF] px-2 py-0.5 text-[10px] font-bold text-[#0066CC]">
+                  <span className="inline-flex items-center gap-1 rounded bg-[#EBF5FF] px-2 py-0.5 text-[10px] font-semibold text-[#0066CC]">
                     <Zap size={10} />
                     /{reply.shortcutKey}
                   </span>
                 )}
                 {reply.hotkeyBinding && (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#ECEBFF] px-2 py-0.5 text-[10px] font-bold text-[#4636D7]">
+                  <span className="inline-flex items-center gap-1 rounded bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
                     <Keyboard size={10} />
                     {reply.hotkeyBinding}
                   </span>
                 )}
                 {reply.imageUrl && (
-                  <span className="inline-flex items-center gap-1 rounded bg-success-soft px-2 py-0.5 text-[10px] font-bold text-success">
+                  <span className="inline-flex items-center gap-1 rounded bg-success-soft px-2 py-0.5 text-[10px] font-semibold text-success">
                     <ImageIcon size={10} />
                     {locale === "th" ? "รูปภาพ" : "Image"}
                   </span>

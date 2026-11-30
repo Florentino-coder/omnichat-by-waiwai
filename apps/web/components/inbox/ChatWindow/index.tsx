@@ -104,7 +104,7 @@ export function ChatWindow({
   return (
     <section
       data-testid="chat-window"
-      className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#F7F6FB]"
+      className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-surface"
       aria-labelledby="thread-heading"
     >
       <ChatHeader
@@ -152,7 +152,7 @@ export function ChatWindow({
                 type="button"
                 onClick={onLoadOlder}
                 disabled={isLoadingOlderMessages}
-                className="rounded-full border border-[#DEDDE6] bg-white px-4 py-1.5 text-xs font-medium text-[#767A8C] hover:bg-[#F7F6FB] disabled:opacity-60"
+                className="rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-muted-foreground hover:bg-surface disabled:opacity-60"
               >
                 {isLoadingOlderMessages ? loadingOlderText : loadOlderText}
               </button>
@@ -195,9 +195,9 @@ export function ChatWindow({
 function ChatWindowSkeleton({ label }: { label: string }) {
   return (
     <div className="space-y-4" aria-label={label}>
-      <div className="ml-auto h-16 w-2/5 rounded-2xl bg-primary/30" />
-      <div className="h-16 w-1/2 rounded-2xl bg-white" />
-      <div className="ml-auto h-16 w-3/5 rounded-2xl bg-primary/30" />
+      <div className="ml-auto h-16 w-2/5 rounded-xl bg-primary/30" />
+      <div className="h-16 w-1/2 rounded-xl bg-white" />
+      <div className="ml-auto h-16 w-3/5 rounded-xl bg-primary/30" />
     </div>
   );
 }

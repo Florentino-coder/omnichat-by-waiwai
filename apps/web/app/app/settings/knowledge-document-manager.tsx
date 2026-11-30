@@ -320,7 +320,7 @@ export function KnowledgeDocumentManager() {
           name="lineChannelId"
           value={form.lineChannelId}
           onChange={updateFormField}
-          className="w-full rounded-lg border border-[#DEDDE6] bg-white px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
         >
           <option value="">{t.allChannels}</option>
           {channels.map((channel) => (
@@ -335,12 +335,12 @@ export function KnowledgeDocumentManager() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[#ECEBFF] bg-[#F8F7FF] p-4 text-sm text-[#4636D7]">
+      <div className="rounded-xl border border-border bg-primary-soft p-4 text-sm text-primary">
         <div className="flex items-start gap-2">
           <FileText size={16} className="mt-0.5 shrink-0" />
           <div className="space-y-1">
             <p className="font-semibold">{t.ragDocumentsTitle}</p>
-            <p className="text-[#5B54A8]">{t.ragDocumentsHint}</p>
+            <p className="text-primary">{t.ragDocumentsHint}</p>
           </div>
         </div>
       </div>
@@ -352,14 +352,14 @@ export function KnowledgeDocumentManager() {
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Label htmlFor="document-channel-filter" className="text-sm font-medium text-[#16182B]">
+        <Label htmlFor="document-channel-filter" className="text-sm font-medium text-foreground">
           {t.channelScope}
         </Label>
         <select
           id="document-channel-filter"
           value={selectedChannelId}
           onChange={(event) => setSelectedChannelId(event.target.value)}
-          className="rounded-lg border border-[#DEDDE6] bg-white px-3 py-2 text-sm"
+          className="rounded-lg border border-border bg-white px-3 py-2 text-sm"
         >
           <option value="all">{t.allChannels}</option>
           {channels.map((channel) => (
@@ -371,8 +371,8 @@ export function KnowledgeDocumentManager() {
       </div>
 
       {canEdit ? (
-        <div className="space-y-4 rounded-xl border border-[#DEDDE6] p-4">
-          <h3 className="font-semibold text-[#16182B]">{t.addDocumentTitle}</h3>
+        <div className="space-y-4 rounded-xl border border-border p-4">
+          <h3 className="font-semibold text-foreground">{t.addDocumentTitle}</h3>
 
           <div className="flex flex-wrap gap-2">
             {(
@@ -388,8 +388,8 @@ export function KnowledgeDocumentManager() {
                 className={[
                   "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                   ingestMode === mode
-                    ? "bg-[#4636D7] text-white"
-                    : "bg-[#F3F2FF] text-[#4636D7] hover:bg-[#ECEBFF]"
+                    ? "bg-primary text-white"
+                    : "bg-[#F3F2FF] text-primary hover:bg-primary-soft"
                 ].join(" ")}
                 onClick={() => setIngestMode(mode)}
               >
@@ -411,7 +411,7 @@ export function KnowledgeDocumentManager() {
                   required
                   minLength={20}
                   rows={8}
-                  className="w-full rounded-lg border border-[#DEDDE6] bg-white px-3 py-2 text-sm font-mono"
+                  className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-mono"
                   placeholder={t.docTextPlaceholder}
                 />
               </div>
@@ -433,7 +433,7 @@ export function KnowledgeDocumentManager() {
                   onChange={handleFileChange}
                   required
                 />
-                <p className="text-xs text-[#767A8C]">{t.docFileHint}</p>
+                <p className="text-xs text-muted-foreground">{t.docFileHint}</p>
               </div>
               <Button type="submit" disabled={isSaving || !selectedFile}>
                 <Upload size={14} className="mr-1" />
@@ -465,12 +465,12 @@ export function KnowledgeDocumentManager() {
           ) : null}
         </div>
       ) : (
-        <p className="text-sm text-[#767A8C]">{t.onlyAgentCanAddDocs}</p>
+        <p className="text-sm text-muted-foreground">{t.onlyAgentCanAddDocs}</p>
       )}
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold text-[#16182B]">
+          <h3 className="font-semibold text-foreground">
             {t.documentCount} ({sortedDocuments.length})
           </h3>
           {canDelete && sortedDocuments.length > 0 ? (
@@ -487,28 +487,28 @@ export function KnowledgeDocumentManager() {
           ) : null}
         </div>
         {isLoading ? (
-          <p className="text-sm text-[#767A8C]">{t.loading}</p>
+          <p className="text-sm text-muted-foreground">{t.loading}</p>
         ) : sortedDocuments.length === 0 ? (
-          <p className="text-sm text-[#767A8C]">{t.noDocumentsYet}</p>
+          <p className="text-sm text-muted-foreground">{t.noDocumentsYet}</p>
         ) : (
           sortedDocuments.map((document) => (
             <div
               key={document.id}
-              className="rounded-xl border border-[#DEDDE6] bg-white p-4 shadow-sm"
+              className="rounded-xl border border-border bg-white p-4 shadow-sm"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-semibold text-[#16182B]">{document.title}</h4>
-                    <span className="rounded-full bg-[#ECEBFF] px-2 py-0.5 text-xs font-medium text-[#4636D7]">
+                    <h4 className="font-semibold text-foreground">{document.title}</h4>
+                    <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">
                       {statusLabel(document.status, t)}
                     </span>
                     {document.status === "READY" ? (
-                      <span className="text-xs text-[#767A8C]">{document.chunkCount} chunks</span>
+                      <span className="text-xs text-muted-foreground">{document.chunkCount} chunks</span>
                     ) : null}
                   </div>
                   {canReindexDocument(document.status) ? (
-                    <p className="text-xs text-[#767A8C]">
+                    <p className="text-xs text-muted-foreground">
                       {t.lastIndexedAt}: {formatLastIndexed(document.updatedAt, locale)}
                     </p>
                   ) : null}

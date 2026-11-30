@@ -76,6 +76,12 @@ export class InboxController {
     return conversation;
   }
 
+  @Get("handler-counts")
+  @Roles(Role.ADMIN, Role.AGENT, Role.QC)
+  countByHandler(@TenantCtx() ctx: JwtTenantPayload): Promise<{ awaitingHuman: number; aiHandling: number }> {
+    return this.inboxService.countByHandler(ctx.tenantId);
+  }
+
   @Get("escalations/count")
   @Roles(Role.ADMIN, Role.AGENT, Role.QC)
   countEscalatedConversations(@TenantCtx() ctx: JwtTenantPayload): Promise<{ count: number }> {

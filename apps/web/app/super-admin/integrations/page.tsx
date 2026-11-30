@@ -98,7 +98,7 @@ export default function SuperAdminIntegrationsPage() {
               <ArrowLeft size={16} />
             </button>
             <div>
-              <h1 className="text-lg font-bold text-[#16182B]">Integrations</h1>
+              <h1 className="text-lg font-semibold text-foreground">Integrations</h1>
               <p className="text-xs text-slate-500">ChatWai Connect connections across all tenants</p>
             </div>
           </div>
@@ -133,11 +133,11 @@ export default function SuperAdminIntegrationsPage() {
                 return (
                   <tr key={row.id} className="border-b border-slate-100 align-top last:border-0">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#16182B]">{row.tenantName}</p>
+                      <p className="font-medium text-foreground">{row.tenantName}</p>
                       <p className="text-xs text-slate-500">{row.planId}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#16182B]">{row.name}</p>
+                      <p className="font-medium text-foreground">{row.name}</p>
                       <p className="max-w-[260px] break-all font-mono text-xs text-slate-500">{row.baseUrl}</p>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.keyId}</td>

@@ -4,7 +4,7 @@ export default function ForgotPasswordPage() {
   return (
     <section aria-labelledby="forgot-heading" className="space-y-6">
       <div>
-        <h1 id="forgot-heading" className="font-heading text-xl font-semibold text-[#16182B]">
+        <h1 id="forgot-heading" className="font-heading text-xl font-semibold text-foreground">
           Reset password
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-slate-500">

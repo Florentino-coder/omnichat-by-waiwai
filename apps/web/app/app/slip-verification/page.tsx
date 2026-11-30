@@ -194,7 +194,7 @@ export default function SlipVerificationDashboard() {
       {/* Header */}
       <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-slate-900">
             {locale === "th" ? "แดชบอร์ดตรวจสอบสลิป" : "Slip Verification Dashboard"}
           </h1>
           <p className="text-sm text-slate-500">
@@ -227,7 +227,7 @@ export default function SlipVerificationDashboard() {
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-3xl font-bold text-slate-900">{summary.verifiedCount}</span>
+            <span className="text-3xl font-semibold text-slate-900">{summary.verifiedCount}</span>
             <p className="mt-1 text-xs text-slate-400">
               {locale === "th" ? "ทำรายการผ่านสำเร็จ" : "Successful validations"}
             </p>
@@ -245,7 +245,7 @@ export default function SlipVerificationDashboard() {
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-3xl font-bold text-slate-900">{summary.invalidCount}</span>
+            <span className="text-3xl font-semibold text-slate-900">{summary.invalidCount}</span>
             <p className="mt-1 text-xs text-slate-400">
               {locale === "th" ? "ข้อมูลไม่ถูกต้อง (Error 1)" : "Invalid/corrupt slips"}
             </p>
@@ -263,7 +263,7 @@ export default function SlipVerificationDashboard() {
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-3xl font-bold text-slate-900">{summary.duplicateCount}</span>
+            <span className="text-3xl font-semibold text-slate-900">{summary.duplicateCount}</span>
             <p className="mt-1 text-xs text-slate-400">
               {locale === "th" ? "สลิปที่ถูกโอนซ้ำ" : "Double-spent transaction"}
             </p>
@@ -281,7 +281,7 @@ export default function SlipVerificationDashboard() {
             </div>
           </div>
           <div className="mt-4">
-            <span className="text-3xl font-bold text-slate-900">{summary.pendingCount}</span>
+            <span className="text-3xl font-semibold text-slate-900">{summary.pendingCount}</span>
             <p className="mt-1 text-xs text-slate-400">
               {locale === "th" ? "ระบบขัดข้อง/ตรวจสอบมือ (Error 2)" : "Awaiting manual verification"}
             </p>
@@ -509,7 +509,7 @@ export default function SlipVerificationDashboard() {
                             variant="ghost"
                             size="sm"
                             onClick={() => setActiveSlipImageUrl(item.imageUrl || null)}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-primary hover:bg-indigo-100 border border-indigo-100 hover:scale-105 transition-all shadow-sm p-0"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-soft text-primary hover:bg-primary-soft border border-border hover:scale-105 transition-colors shadow-sm p-0"
                             title={locale === "th" ? "ดูรูปสลิป" : "View Slip Image"}
                           >
                             <FileImage className="h-4 w-4" />
@@ -549,7 +549,7 @@ export default function SlipVerificationDashboard() {
                       <td className="whitespace-nowrap px-6 py-4 font-medium">
                         <span
                           className={
-                            item.slipScore >= 60 ? "text-emerald-600 font-bold" : "text-rose-500"
+                            item.slipScore >= 60 ? "text-emerald-600 font-semibold" : "text-rose-500"
                           }
                         >
                           {item.slipScore.toFixed(0)}%
@@ -578,7 +578,7 @@ export default function SlipVerificationDashboard() {
                       <td className="whitespace-nowrap px-6 py-4 text-center">
                         <Link
                           href={`/app/inbox?conversationId=${item.conversationId}`}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-indigo-900 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover hover:underline"
                         >
                           {locale === "th" ? "เปิดห้องแชท" : "Open Chat"}
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -627,11 +627,11 @@ export default function SlipVerificationDashboard() {
       {/* Slip Image Preview Modal */}
       {activeSlipImageUrl && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm transition-all duration-200 animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 transition-colors duration-200 animate-in fade-in"
           onClick={() => setActiveSlipImageUrl(null)}
         >
           <div
-            className="relative max-h-[85vh] max-w-[90vw] overflow-hidden rounded-2xl bg-white p-3 shadow-2xl transition-all duration-200 animate-in zoom-in-95"
+            className="relative max-h-[85vh] max-w-[90vw] overflow-hidden rounded-xl bg-white p-3 shadow-2xl transition-colors duration-200 animate-in zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
             <button

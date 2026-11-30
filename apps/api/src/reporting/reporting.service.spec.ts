@@ -16,6 +16,7 @@ describe("ReportingService", () => {
     },
     message: {
       count: jest.fn(),
+      groupBy: jest.fn().mockResolvedValue([]),
       findMany: jest.fn(),
     },
     conversationTagLink: {
@@ -93,11 +94,19 @@ describe("ReportingService", () => {
       const tenantId = "test-tenant-id";
       prisma.conversation.count.mockResolvedValue(10);
       prisma.message.count.mockResolvedValue(50);
+      prisma.message.groupBy.mockResolvedValue([{ conversationId: "c-1" }, { conversationId: "c-2" }, { conversationId: "c-3" }]);
 
       const summary = await service.getSummary(tenantId, "2026-06-01", "2026-06-15");
 
       expect(summary.totalConversations).toBe(10);
       expect(summary.totalMessages).toBe(50);
+      expect(summary.conversationsWithInbound).toBe(3);
+      expect(prisma.message.groupBy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          by: ["conversationId"],
+          where: expect.objectContaining({ tenantId, direction: MessageDirection.INBOUND, deletedAt: null }),
+        }),
+      );
       expect(prisma.conversation.count).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({

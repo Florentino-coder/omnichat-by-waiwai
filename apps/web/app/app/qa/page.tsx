@@ -153,11 +153,11 @@ export default function QaCenterPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-[#F7F7FA] p-4 sm:p-6 md:p-8">
+    <div className="h-full overflow-y-auto bg-surface p-4 sm:p-6 md:p-8">
       <section className="mx-auto max-w-6xl space-y-6">
         <header>
-          <h1 className="font-heading text-2xl font-bold text-[#16182B]">{t.title}</h1>
-          <p className="mt-1 text-sm text-[#767A8C]">{t.subtitle}</p>
+          <h1 className="font-heading text-2xl font-semibold text-foreground">{t.title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t.subtitle}</p>
         </header>
 
         {compliance?.guardrailNoticeAt && !compliance.aiAutoReplyEnabled ? (
@@ -182,7 +182,7 @@ export default function QaCenterPage() {
           </Button>
           <Link
             href="/app/settings/audit-logs?category=ai"
-            className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-[#4636D7] hover:underline"
+            className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
           >
             {t.auditLink}
             <ExternalLink size={14} />
@@ -203,10 +203,10 @@ export default function QaCenterPage() {
               { label: t.samples, value: compliance.qaSampleCount }
             ].map((card) => (
               <Card key={card.label} className="p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#767A8C]">
+                <p className="text-xs font-semibold text-muted-foreground">
                   {card.label}
                 </p>
-                <p className="mt-2 text-2xl font-bold text-[#16182B]">{card.value}</p>
+                <p className="mt-2 text-2xl font-semibold text-foreground">{card.value}</p>
               </Card>
             ))}
           </div>
@@ -214,21 +214,21 @@ export default function QaCenterPage() {
 
         <Card className="overflow-hidden">
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-            <ClipboardCheck size={18} className="text-[#4636D7]" />
-            <h2 className="text-sm font-bold text-[#16182B]">{t.samples}</h2>
+            <ClipboardCheck size={18} className="text-primary" />
+            <h2 className="text-sm font-semibold text-foreground">{t.samples}</h2>
           </div>
 
           {isLoading ? (
-            <div className="flex items-center justify-center gap-2 p-12 text-sm text-[#767A8C]">
+            <div className="flex items-center justify-center gap-2 p-12 text-sm text-muted-foreground">
               <Loader2 className="animate-spin" size={18} />
               {t.loading}
             </div>
           ) : scores.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#767A8C]">{t.empty}</p>
+            <p className="p-8 text-center text-sm text-muted-foreground">{t.empty}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
-                <thead className="bg-[#F6F5FA] text-left text-xs uppercase tracking-wide text-[#767A8C]">
+                <thead className="bg-secondary text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">{t.tableDate}</th>
                     <th className="px-4 py-3">{t.tableCustomer}</th>
@@ -252,13 +252,13 @@ export default function QaCenterPage() {
                       <td className="px-4 py-3 font-semibold">
                         <span
                           className={
-                            row.overallScore < 3 ? "text-red-600" : "text-[#16182B]"
+                            row.overallScore < 3 ? "text-red-600" : "text-foreground"
                           }
                         >
                           {row.overallScore.toFixed(2)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-[#767A8C]">
+                      <td className="px-4 py-3 text-muted-foreground">
                         {row.relevanceScore}/{row.toneScore}/{row.hallucinationScore}
                       </td>
                       <td className="px-4 py-3">
@@ -286,7 +286,7 @@ export default function QaCenterPage() {
                       <td className="px-4 py-3">
                         <Link
                           href={`/app/inbox?conversationId=${row.conversationId}`}
-                          className="font-semibold text-[#4636D7] hover:underline"
+                          className="font-semibold text-primary hover:underline"
                         >
                           {t.openInbox}
                         </Link>

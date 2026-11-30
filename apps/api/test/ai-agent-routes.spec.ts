@@ -54,6 +54,7 @@ describe("Stage 11 routes RBAC (Supertest)", () => {
     },
     users: {
       updateAvailability: jest.fn().mockResolvedValue({ memberId: "m-1", availability: "ONLINE" }),
+      getAvailability: jest.fn().mockResolvedValue({ memberId: "m-1", availability: "AWAY" }),
       getMe: jest.fn(),
       updateMe: jest.fn()
     },
@@ -62,7 +63,10 @@ describe("Stage 11 routes RBAC (Supertest)", () => {
       findOne: jest.fn().mockResolvedValue({ id: "c-1" }),
       update: jest.fn().mockResolvedValue({ id: "c-1" })
     },
-    inbox: { listConversations: jest.fn().mockResolvedValue([]) },
+    inbox: {
+      listConversations: jest.fn().mockResolvedValue([]),
+      countByHandler: jest.fn().mockResolvedValue({ awaitingHuman: 2, aiHandling: 5 })
+    },
     reporting: { getAiAgentReport: jest.fn().mockResolvedValue({ runs: { total: 0 } }) }
   };
   const prisma = {
@@ -190,6 +194,8 @@ describe("Stage 11 routes RBAC (Supertest)", () => {
 
   it("availability: OWNER, ADMIN, AGENT with a valid value", async () => {
     await expectRoles("patch", "/users/me/availability", [Role.OWNER, Role.ADMIN, Role.AGENT], { availability: "ONLINE" });
+    await expectRoles("get", "/users/me/availability", [Role.OWNER, Role.ADMIN, Role.AGENT]);
+    expect(services.users.getAvailability).toHaveBeenCalledWith(expect.objectContaining({ tenantId: TENANT_ID, sub: "user-AGENT" }));
     expect(services.users.updateAvailability).toHaveBeenCalledWith(
       expect.objectContaining({ sub: "user-AGENT", tenantId: TENANT_ID }),
       "ONLINE"
@@ -213,6 +219,9 @@ describe("Stage 11 routes RBAC (Supertest)", () => {
     await send("get", "/inbox/conversations?handler=ROBOT", Role.AGENT).expect(400);
     await send("get", "/inbox/conversations?view=everything", Role.AGENT).expect(400);
     await send("get", "/inbox/conversations?handler=AI", Role.VIEWER).expect(403);
+
+    await expectRoles("get", "/inbox/handler-counts", [Role.OWNER, Role.ADMIN, Role.AGENT, Role.QC]);
+    expect(services.inbox.countByHandler).toHaveBeenCalledWith(TENANT_ID);
   });
 
   it("AI agent report: every role that reads reports", async () => {

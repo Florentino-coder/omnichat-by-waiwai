@@ -237,22 +237,22 @@ export function AiCurationManager() {
   return (
     <div className="space-y-6">
       {/* Title & Export */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#DEDDE6]/60 pb-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         <div>
-          <h2 className="font-heading text-lg font-semibold text-[#16182B]">AI Curation Panel</h2>
-          <p className="text-sm text-[#767A8C]">
+          <h2 className="font-heading text-lg font-semibold text-foreground">AI Curation Panel</h2>
+          <p className="text-sm text-muted-foreground">
             {locale === "th" ? "จัดการข้อมูลแชทจริงของแอดมิน เพื่อแปลงไปเป็นคู่ความรู้ RAG หรือส่งออกสำหรับ Fine-tuning AI" : "Review real conversations to convert into RAG pairs or export for fine-tuning."}
           </p>
         </div>
         <Button
           onClick={handleExport}
           disabled={exporting || pairs.length === 0}
-          className="bg-white hover:bg-[#F6F5FA] text-[#16182B] border border-[#DEDDE6] px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-semibold shadow-sm shrink-0"
+          className="bg-white hover:bg-secondary text-foreground border border-border px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-semibold shadow-sm shrink-0"
         >
           {exporting ? (
-            <Loader2 className="h-4 w-4 animate-spin text-[#4636D7]" />
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
           ) : (
-            <Download size={16} className="text-[#4636D7]" />
+            <Download size={16} className="text-primary" />
           )}
           {t.exportBtn}
         </Button>
@@ -261,7 +261,7 @@ export function AiCurationManager() {
       {/* Filter Tabs & Search */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         {/* Tabs */}
-        <div className="flex gap-1 bg-[#ECEBFF]/40 border border-[#DEDDE6]/50 rounded-xl p-1 shadow-inner self-start">
+        <div className="flex gap-1 bg-primary-soft border border-border rounded-xl p-1 shadow-inner self-start">
           {(["pending", "approved", "rejected"] as const).map((tab) => (
             <button
               key={tab}
@@ -269,10 +269,10 @@ export function AiCurationManager() {
                 setActiveTab(tab);
                 setOffset(0);
               }}
-              className={`rounded-lg px-4 py-1.5 text-xs font-semibold cursor-pointer transition-all duration-200 ${
+              className={`rounded-lg px-4 py-1.5 text-xs font-semibold cursor-pointer transition-colors duration-200 ${
                 activeTab === tab
-                  ? "bg-[#4636D7] text-white shadow-md shadow-[#4636D7]/15"
-                  : "text-[#767A8C] hover:text-[#16182B]"
+                  ? "bg-primary text-white shadow-md"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab === "pending" ? t.tabPending : tab === "approved" ? t.tabApproved : t.tabRejected}
@@ -282,7 +282,7 @@ export function AiCurationManager() {
 
         {/* Search */}
         <div className="relative max-w-sm w-full">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9EA2B6]" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-light" />
           <Input
             placeholder={t.searchPlaceholder}
             value={search}
@@ -290,7 +290,7 @@ export function AiCurationManager() {
               setSearch(e.target.value);
               setOffset(0);
             }}
-            className="pl-10 border-[#DEDDE6] focus:border-[#4636D7] focus:ring-[#4636D7] rounded-xl text-sm"
+            className="pl-10 border-border focus:border-primary focus:ring-primary rounded-xl text-sm"
           />
         </div>
       </div>
@@ -298,28 +298,28 @@ export function AiCurationManager() {
       {/* Main List */}
       {isLoading ? (
         <div className="flex h-48 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#4636D7]" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : error ? (
-        <Card className="border border-red-200 bg-white p-6 text-center rounded-2xl">
+        <Card className="border border-red-200 bg-white p-6 text-center rounded-xl">
           <AlertCircle className="mx-auto mb-3 h-8 w-8 text-red-500" />
           <p className="text-sm font-semibold text-red-700">{error}</p>
         </Card>
       ) : pairs.length === 0 ? (
-        <Card className="border border-dashed border-[#DEDDE6] bg-white p-12 text-center rounded-2xl">
-          <p className="text-sm text-[#767A8C]">{t.noPairs}</p>
+        <Card className="border border-dashed border-border bg-white p-12 text-center rounded-xl">
+          <p className="text-sm text-muted-foreground">{t.noPairs}</p>
         </Card>
       ) : (
         <div className="space-y-4">
           {pairs.map((pair) => (
             <Card
               key={pair.id}
-              className={`border p-5 bg-white shadow-sm hover:shadow-md transition-all duration-200 rounded-2xl ${
-                editingId === pair.id ? "ring-2 ring-[#4636D7]/30 border-[#4636D7]" : "border-[#DEDDE6]/80"
+              className={`border p-5 bg-white shadow-sm hover:shadow-md transition-colors duration-200 rounded-xl ${
+                editingId === pair.id ? "ring-2 ring-primary border-primary" : "border-border"
               }`}
             >
               {/* Badges / Meta */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DEDDE6]/40 pb-3 mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 mb-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge
                     className={
@@ -327,7 +327,7 @@ export function AiCurationManager() {
                         ? "bg-[#E6F9F2] text-[#10B981] border-none"
                         : pair.status === "rejected"
                         ? "bg-red-50 text-red-600 border-none"
-                        : "bg-[#ECEBFF] text-[#4636D7] border-none"
+                        : "bg-primary-soft text-primary border-none"
                     }
                   >
                     {pair.status === "approved" ? t.tabApproved : pair.status === "rejected" ? t.tabRejected : t.tabPending}
@@ -345,13 +345,13 @@ export function AiCurationManager() {
                   )}
 
                   {pair.isSuggestionUsed && (
-                    <Badge className="bg-white text-[#767A8C] border border-[#DEDDE6] font-normal">
+                    <Badge className="bg-white text-muted-foreground border border-border font-normal">
                       {pair.isEdited ? t.editedByAgent : t.unEdited}
                     </Badge>
                   )}
                 </div>
 
-                <span className="text-xs text-[#9EA2B6]">
+                <span className="text-xs text-muted-light">
                   {new Date(pair.createdAt).toLocaleString(locale === "th" ? "th-TH" : "en-US")}
                 </span>
               </div>
@@ -360,32 +360,32 @@ export function AiCurationManager() {
               {editingId === pair.id ? (
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#767A8C]">{t.customerQ}</Label>
+                    <Label className="text-xs font-semibold text-muted-foreground">{t.customerQ}</Label>
                     <Input
                       value={editCustomerMessage}
                       onChange={(e) => setEditCustomerMessage(e.target.value)}
-                      className="border-[#DEDDE6] focus:border-[#4636D7] rounded-xl text-sm"
+                      className="border-border focus:border-primary rounded-xl text-sm"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#767A8C]">{t.assistantA}</Label>
+                    <Label className="text-xs font-semibold text-muted-foreground">{t.assistantA}</Label>
                     <textarea
                       value={editAssistantReply}
                       onChange={(e) => setEditAssistantReply(e.target.value)}
-                      className="w-full border border-[#DEDDE6] focus:border-[#4636D7] focus:ring-1 focus:ring-[#4636D7] rounded-xl p-3 text-sm focus:outline-none min-h-[80px]"
+                      className="w-full border border-border focus:border-primary focus:ring-1 focus:ring-primary rounded-xl p-3 text-sm focus:outline-none min-h-[80px]"
                     />
                   </div>
 
                   <div className="flex gap-2 justify-end">
                     <Button
                       onClick={handleEditCancel}
-                      className="bg-[#F6F5FA] hover:bg-[#ECEBFF] text-[#767A8C] hover:text-[#16182B] text-xs font-semibold px-4 py-2 rounded-xl"
+                      className="bg-secondary hover:bg-primary-soft text-muted-foreground hover:text-foreground text-xs font-semibold px-4 py-2 rounded-xl"
                     >
                       {t.cancelBtn}
                     </Button>
                     <Button
                       onClick={() => handleEditSave(pair.id)}
-                      className="bg-[#4636D7] hover:bg-[#3527B3] text-white text-xs font-semibold px-4 py-2 rounded-xl"
+                      className="bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-4 py-2 rounded-xl"
                     >
                       {t.saveBtn}
                     </Button>
@@ -394,30 +394,30 @@ export function AiCurationManager() {
               ) : (
                 <div className="space-y-3">
                   {/* Customer Q */}
-                  <div className="flex gap-3 items-start bg-[#FBFBFC] p-3 rounded-xl border border-[#DEDDE6]/30">
-                    <div className="bg-[#4636D7]/10 text-[#4636D7] text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">Q</div>
-                    <div className="text-sm font-semibold text-[#16182B] whitespace-pre-wrap">{pair.customerMessage}</div>
+                  <div className="flex gap-3 items-start bg-secondary p-3 rounded-xl border border-border">
+                    <div className="bg-primary/10 text-primary text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0">Q</div>
+                    <div className="text-sm font-semibold text-foreground whitespace-pre-wrap">{pair.customerMessage}</div>
                   </div>
 
                   {/* Assistant A */}
                   <div className="flex gap-3 items-start bg-[#E6F9F2]/20 p-3 rounded-xl border border-[#10B981]/10">
-                    <div className="bg-[#10B981]/10 text-[#10B981] text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">A</div>
-                    <div className="text-sm text-[#16182B] whitespace-pre-wrap">{pair.assistantReply}</div>
+                    <div className="bg-[#10B981]/10 text-[#10B981] text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0">A</div>
+                    <div className="text-sm text-foreground whitespace-pre-wrap">{pair.assistantReply}</div>
                   </div>
 
                   {/* Curation Action Buttons */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#DEDDE6]/30">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
                     <div className="flex items-center gap-2">
                       <Button
                         onClick={() => handleEditStart(pair)}
-                        className="bg-[#F6F5FA] hover:bg-[#ECEBFF] text-[#16182B] border border-[#DEDDE6]/50 text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5"
+                        className="bg-secondary hover:bg-primary-soft text-foreground border border-border text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5"
                       >
-                        <Edit2 size={13} className="text-[#767A8C]" />
+                        <Edit2 size={13} className="text-muted-foreground" />
                         {t.editBtn}
                       </Button>
                       <Button
                         onClick={() => handleDelete(pair.id)}
-                        className="bg-white hover:bg-red-50 hover:border-red-200 text-red-600 border border-[#DEDDE6]/50 text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5"
+                        className="bg-white hover:bg-red-50 hover:border-red-200 text-red-600 border border-border text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5"
                       >
                         <Trash2 size={13} />
                         {t.deleteBtn}
@@ -436,7 +436,7 @@ export function AiCurationManager() {
                         )}
                         <Button
                           onClick={() => handleApproveClick(pair.id)}
-                          className="bg-[#4636D7] hover:bg-[#3527B3] text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm"
+                          className="bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm"
                         >
                           <BookOpen size={13} />
                           {t.approveBtn}
@@ -450,8 +450,8 @@ export function AiCurationManager() {
           ))}
           {/* Pagination Controls */}
           {totalCount > limit && (
-            <div className="flex items-center justify-between border-t border-[#DEDDE6]/40 pt-4 mt-4">
-              <span className="text-xs text-[#767A8C]">
+            <div className="flex items-center justify-between border-t border-border pt-4 mt-4">
+              <span className="text-xs text-muted-foreground">
                 {locale === "th"
                   ? `แสดง ${offset + 1} - ${Math.min(offset + limit, totalCount)} จากทั้งหมด ${totalCount} รายการ`
                   : `Showing ${offset + 1} - ${Math.min(offset + limit, totalCount)} of ${totalCount}`}
@@ -460,14 +460,14 @@ export function AiCurationManager() {
                 <Button
                   disabled={offset === 0}
                   onClick={() => setOffset((prev) => Math.max(0, prev - limit))}
-                  className="bg-white hover:bg-[#F6F5FA] border border-[#DEDDE6] text-xs font-semibold px-3 py-1.5 rounded-lg disabled:opacity-40"
+                  className="bg-white hover:bg-secondary border border-border text-xs font-semibold px-3 py-1.5 rounded-lg disabled:opacity-40"
                 >
                   {locale === "th" ? "ก่อนหน้า" : "Previous"}
                 </Button>
                 <Button
                   disabled={offset + limit >= totalCount}
                   onClick={() => setOffset((prev) => prev + limit)}
-                  className="bg-white hover:bg-[#F6F5FA] border border-[#DEDDE6] text-xs font-semibold px-3 py-1.5 rounded-lg disabled:opacity-40"
+                  className="bg-white hover:bg-secondary border border-border text-xs font-semibold px-3 py-1.5 rounded-lg disabled:opacity-40"
                 >
                   {locale === "th" ? "ถัดไป" : "Next"}
                 </Button>
@@ -479,27 +479,27 @@ export function AiCurationManager() {
 
       {/* Scoped Approval Options Dialog Modal */}
       {approvingId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <Card className="w-full max-w-md bg-white border border-[#DEDDE6] p-6 shadow-xl rounded-2xl space-y-5 animate-in zoom-in-95 duration-200">
-            <div className="flex items-center gap-2.5 text-[#4636D7] border-b border-[#DEDDE6]/60 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <Card className="w-full max-w-md bg-white border border-border p-6 shadow-xl rounded-xl space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-2.5 text-primary border-b border-border pb-3">
               <Settings2 size={20} />
-              <h3 className="font-heading text-base font-semibold text-[#16182B]">Approval Settings</h3>
+              <h3 className="font-heading text-base font-semibold text-foreground">Approval Settings</h3>
             </div>
 
             {/* Checkbox */}
-            <div className="flex items-start gap-3 bg-[#ECEBFF]/25 p-4 rounded-xl border border-[#DEDDE6]/40">
+            <div className="flex items-start gap-3 bg-primary-soft p-4 rounded-xl border border-border">
               <input
                 id="global-rag"
                 type="checkbox"
                 checked={isGlobal}
                 onChange={(e) => setIsGlobal(e.target.checked)}
-                className="h-4.5 w-4.5 rounded border-[#DEDDE6] text-[#4636D7] focus:ring-[#4636D7] mt-0.5 cursor-pointer"
+                className="h-4.5 w-4.5 rounded border-border text-primary focus:ring-primary mt-0.5 cursor-pointer"
               />
               <div className="space-y-1">
-                <Label htmlFor="global-rag" className="text-sm font-semibold text-[#16182B] cursor-pointer">
+                <Label htmlFor="global-rag" className="text-sm font-semibold text-foreground cursor-pointer">
                   {t.globalApprovalLabel}
                 </Label>
-                <p className="text-xs text-[#767A8C]">{t.globalApprovalSub}</p>
+                <p className="text-xs text-muted-foreground">{t.globalApprovalSub}</p>
               </div>
             </div>
 
@@ -507,13 +507,13 @@ export function AiCurationManager() {
             <div className="flex justify-end gap-2">
               <Button
                 onClick={() => setApprovingId(null)}
-                className="bg-[#F6F5FA] hover:bg-[#ECEBFF] text-[#767A8C] hover:text-[#16182B] text-xs font-semibold px-4 py-2 rounded-xl"
+                className="bg-secondary hover:bg-primary-soft text-muted-foreground hover:text-foreground text-xs font-semibold px-4 py-2 rounded-xl"
               >
                 {t.cancelBtn}
               </Button>
               <Button
                 onClick={handleApproveConfirm}
-                className="bg-[#4636D7] hover:bg-[#3527B3] text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5"
+                className="bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5"
               >
                 <Check size={13} />
                 {t.confirmApproveBtn}

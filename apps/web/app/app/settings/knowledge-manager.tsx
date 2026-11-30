@@ -228,9 +228,9 @@ export function KnowledgeManager() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[#ECEBFF] bg-[#FAFAFF] p-4 text-sm text-[#4B4F63]">
+      <div className="rounded-xl border border-border bg-[#FAFAFF] p-4 text-sm text-muted-foreground">
         <div className="flex items-start gap-2">
-          <BookOpen size={16} className="mt-0.5 text-[#4636D7]" />
+          <BookOpen size={16} className="mt-0.5 text-primary" />
           <p>
             {t.knowledgeContextHint}{" "}
             {t.knowledgeArticlesExtraHint}
@@ -245,7 +245,7 @@ export function KnowledgeManager() {
           onChange={(event) => setSearch(event.target.value)}
         />
         <select
-          className="h-11 rounded-xl border border-[#DEDDE6] bg-white px-3 text-sm text-[#16182B]"
+          className="h-11 rounded-xl border border-border bg-white px-3 text-sm text-foreground"
           value={selectedChannelId}
           onChange={(event) => setSelectedChannelId(event.target.value)}
         >
@@ -267,16 +267,16 @@ export function KnowledgeManager() {
       {canEdit && editingId ? (
         <form
           onSubmit={saveArticle}
-          className="space-y-4 rounded-2xl border border-[#DEDDE6] bg-[#FCFCFE] p-4 sm:p-5"
+          className="space-y-4 rounded-xl border border-border bg-[#FCFCFE] p-4 sm:p-5"
         >
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-heading text-base font-semibold text-[#16182B]">
+            <h3 className="font-heading text-base font-semibold text-foreground">
               {editingId === "new" ? t.newKnowledgeArticle : t.editKnowledgeArticle}
             </h3>
             <button
               type="button"
               onClick={cancelEdit}
-              className="rounded-lg p-2 text-[#767A8C] hover:bg-white hover:text-[#16182B]"
+              className="rounded-lg p-2 text-muted-foreground hover:bg-white hover:text-foreground"
             >
               <X size={16} />
             </button>
@@ -312,7 +312,7 @@ export function KnowledgeManager() {
             <Label htmlFor="kb-content">{t.contentLabel}</Label>
             <textarea
               id="kb-content"
-              className="min-h-[160px] w-full rounded-xl border border-[#DEDDE6] bg-white px-3 py-2 text-sm text-[#16182B] outline-none focus:border-[#4636D7]"
+              className="min-h-[160px] w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
               value={form.content}
               onChange={updateField("content")}
               required
@@ -324,7 +324,7 @@ export function KnowledgeManager() {
               <Label htmlFor="kb-channel">Scope</Label>
               <select
                 id="kb-channel"
-                className="h-11 w-full rounded-xl border border-[#DEDDE6] bg-white px-3 text-sm"
+                className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm"
                 value={form.lineChannelId}
                 onChange={updateField("lineChannelId")}
               >
@@ -336,7 +336,7 @@ export function KnowledgeManager() {
                 ))}
               </select>
             </div>
-            <label className="flex items-center gap-2 self-end pb-2 text-sm text-[#4B4F63]">
+            <label className="flex items-center gap-2 self-end pb-2 text-sm text-muted-foreground">
               <input
                 type="checkbox"
                 checked={form.isActive}
@@ -358,7 +358,7 @@ export function KnowledgeManager() {
       ) : null}
 
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-[#767A8C]">
+        <p className="text-sm text-muted-foreground">
           {isLoading ? t.loading : `${filteredArticles.length} ${t.articleCount}`}
         </p>
         {canEdit && !editingId ? (
@@ -373,30 +373,30 @@ export function KnowledgeManager() {
         {filteredArticles.map((article) => (
           <div
             key={article.id}
-            className="rounded-2xl border border-[#DEDDE6] bg-white p-4 shadow-sm"
+            className="rounded-xl border border-border bg-white p-4 shadow-sm"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="font-heading text-base font-semibold text-[#16182B]">
+                  <h4 className="font-heading text-base font-semibold text-foreground">
                     {article.title}
                   </h4>
                   {!article.isActive ? (
-                    <span className="rounded-full bg-[#F3F3F6] px-2 py-0.5 text-xs font-medium text-[#767A8C]">
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
                       {t.inactiveLabel}
                     </span>
                   ) : null}
                   {article.category ? (
-                    <span className="rounded-full bg-[#ECEBFF] px-2 py-0.5 text-xs font-medium text-[#4636D7]">
+                    <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">
                       {article.category}
                     </span>
                   ) : null}
                 </div>
-                <p className="whitespace-pre-wrap text-sm text-[#4B4F63] line-clamp-4">
+                <p className="whitespace-pre-wrap text-sm text-muted-foreground line-clamp-4">
                   {article.content}
                 </p>
                 {article.keywords.length > 0 ? (
-                  <p className="text-xs text-[#767A8C]">
+                  <p className="text-xs text-muted-foreground">
                     Keywords: {article.keywords.join(", ")}
                   </p>
                 ) : null}
@@ -420,7 +420,7 @@ export function KnowledgeManager() {
         ))}
 
         {!isLoading && filteredArticles.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#DEDDE6] bg-white px-6 py-10 text-center text-sm text-[#767A8C]">
+          <div className="rounded-xl border border-dashed border-border bg-white px-6 py-10 text-center text-sm text-muted-foreground">
             {t.noKnowledgeArticles} {t.addKnowledgeHint}
           </div>
         ) : null}

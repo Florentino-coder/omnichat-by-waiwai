@@ -69,12 +69,12 @@ function formatDateTime(value: string | null): string {
 
 function latencyTone(ms: number): string {
   if (ms >= 8000) {
-    return "text-rose-600 font-bold";
+    return "text-rose-600 font-semibold";
   }
   if (ms >= 3000) {
-    return "text-amber-600 font-bold";
+    return "text-amber-600 font-semibold";
   }
-  return "text-emerald-600 font-bold";
+  return "text-emerald-600 font-semibold";
 }
 
 export default function SuperAdminAiMonitorPage() {
@@ -144,56 +144,56 @@ export default function SuperAdminAiMonitorPage() {
 
         {isLoading && !stats ? (
           <div className="flex min-h-[320px] items-center justify-center text-slate-400 text-sm font-medium">
-            <RefreshCw className="mr-2 h-5 w-5 animate-spin text-[#4636D7]" />
+            <RefreshCw className="mr-2 h-5 w-5 animate-spin text-primary" />
             Loading AI telemetry...
           </div>
         ) : (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-              <Card className="rounded-2xl border-[#DEDDE6]/50 bg-white/80 shadow-md p-5 text-[#16182B] backdrop-blur-md">
+              <Card className="rounded-xl border-border bg-white/80 shadow-md p-5 text-foreground">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Calls (24h)</span>
-                  <Activity className="h-4 w-4 text-indigo-500" />
+                  <span className="text-xs font-semibold text-slate-500r">Calls (24h)</span>
+                  <Activity className="h-4 w-4 text-primary" />
                 </div>
-                <p className="text-3xl font-extrabold">{stats?.totalCalls24h ?? 0}</p>
+                <p className="text-3xl font-semibold">{stats?.totalCalls24h ?? 0}</p>
                 <p className="mt-1 text-xs text-slate-400 font-medium">
                   success {stats?.successCount24h ?? 0} / fail {stats?.failureCount24h ?? 0}
                 </p>
               </Card>
 
-              <Card className="rounded-2xl border-[#DEDDE6]/50 bg-white/80 shadow-md p-5 text-[#16182B] backdrop-blur-md">
+              <Card className="rounded-xl border-border bg-white/80 shadow-md p-5 text-foreground">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Success Rate</span>
+                  <span className="text-xs font-semibold text-slate-500r">Success Rate</span>
                   <ShieldCheck className="h-4 w-4 text-emerald-500" />
                 </div>
-                <p className="text-3xl font-extrabold text-emerald-600">
+                <p className="text-3xl font-semibold text-emerald-600">
                   {(((stats?.successRate ?? 0) * 100).toFixed(1))}%
                 </p>
               </Card>
 
-              <Card className="rounded-2xl border-[#DEDDE6]/50 bg-white/80 shadow-md p-5 text-[#16182B] backdrop-blur-md">
+              <Card className="rounded-xl border-border bg-white/80 shadow-md p-5 text-foreground">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Avg Latency</span>
+                  <span className="text-xs font-semibold text-slate-500r">Avg Latency</span>
                   <Clock className="h-4 w-4 text-sky-500" />
                 </div>
-                <p className={`text-3xl font-extrabold ${latencyTone(stats?.avgLatencyMs ?? 0)}`}>
+                <p className={`text-3xl font-semibold ${latencyTone(stats?.avgLatencyMs ?? 0)}`}>
                   {stats?.avgLatencyMs ?? 0}ms
                 </p>
               </Card>
 
-              <Card className="rounded-2xl border-[#DEDDE6]/50 bg-white/80 shadow-md p-5 text-[#16182B] backdrop-blur-md">
+              <Card className="rounded-xl border-border bg-white/80 shadow-md p-5 text-foreground">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Credits (month)</span>
+                  <span className="text-xs font-semibold text-slate-500r">Credits (month)</span>
                   <Zap className="h-4 w-4 text-amber-500" />
                 </div>
-                <p className="text-3xl font-extrabold text-amber-600">{stats?.creditsConsumedMonth ?? 0}</p>
+                <p className="text-3xl font-semibold text-amber-600">{stats?.creditsConsumedMonth ?? 0}</p>
                 <p className="mt-1 text-xs text-slate-400 font-medium">P95 {stats?.p95LatencyMs ?? 0}ms</p>
               </Card>
             </div>
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              <Card className="rounded-2xl border-[#DEDDE6]/50 bg-white/80 shadow-xl p-6 text-[#16182B] backdrop-blur-md">
-                <h2 className="mb-4 text-base font-bold text-[#16182B]">Provider Health</h2>
+              <Card className="rounded-xl border-border bg-white/80 shadow-xl p-6 text-foreground">
+                <h2 className="mb-4 text-base font-semibold text-foreground">Provider Health</h2>
                 <div className="space-y-3">
                   {health.map((provider) => (
                     <div
@@ -202,14 +202,14 @@ export default function SuperAdminAiMonitorPage() {
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-bold text-sm text-[#16182B]">{provider.label}</p>
+                          <p className="font-semibold text-sm text-foreground">{provider.label}</p>
                           <p className="text-xs text-slate-400 font-medium">{provider.modelName}</p>
                         </div>
                         <Badge
                           className={
                             provider.configured
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-800 text-[10px] font-bold"
-                              : "border-rose-200 bg-rose-50 text-rose-800 text-[10px] font-bold"
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-800 text-[10px] font-semibold"
+                              : "border-rose-200 bg-rose-50 text-rose-800 text-[10px] font-semibold"
                           }
                         >
                           {provider.configured ? "Key OK" : "No Key"}
@@ -226,8 +226,8 @@ export default function SuperAdminAiMonitorPage() {
                 </div>
               </Card>
 
-              <Card className="rounded-2xl border-[#DEDDE6]/50 bg-white/80 shadow-xl p-6 text-[#16182B] backdrop-blur-md">
-                <h2 className="mb-4 text-base font-bold text-[#16182B]">Errors (24h)</h2>
+              <Card className="rounded-xl border-border bg-white/80 shadow-xl p-6 text-foreground">
+                <h2 className="mb-4 text-base font-semibold text-foreground">Errors (24h)</h2>
                 {stats?.errorDistribution.length ? (
                   <div className="space-y-2">
                     {stats.errorDistribution.map((item) => (
@@ -235,8 +235,8 @@ export default function SuperAdminAiMonitorPage() {
                         key={item.code}
                         className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs"
                       >
-                        <span className="text-slate-600 font-bold">{item.code}</span>
-                        <span className="font-extrabold text-rose-600">{item.count}</span>
+                        <span className="text-slate-600 font-semibold">{item.code}</span>
+                        <span className="font-semibold text-rose-600">{item.count}</span>
                       </div>
                     ))}
                   </div>
@@ -247,12 +247,12 @@ export default function SuperAdminAiMonitorPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              <Card className="rounded-2xl border-[#DEDDE6]/50 bg-white/80 shadow-xl p-6 text-[#16182B] backdrop-blur-md">
-                <h2 className="mb-4 text-base font-bold text-[#16182B]">Top Tenants by Credits</h2>
-                <div className="overflow-x-auto border border-[#DEDDE6]/60 rounded-xl shadow-sm">
+              <Card className="rounded-xl border-border bg-white/80 shadow-xl p-6 text-foreground">
+                <h2 className="mb-4 text-base font-semibold text-foreground">Top Tenants by Credits</h2>
+                <div className="overflow-x-auto border border-border rounded-xl shadow-sm">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-[#DEDDE6]/60 text-slate-500 font-bold">
+                      <tr className="bg-slate-50 border-b border-border text-slate-500 font-semibold">
                         <th className="px-4 py-3">Tenant</th>
                         <th className="px-4 py-3">Used</th>
                         <th className="px-4 py-3">Limit</th>
@@ -262,7 +262,7 @@ export default function SuperAdminAiMonitorPage() {
                     <tbody className="bg-white divide-y divide-slate-100">
                       {(stats?.topTenants ?? []).map((tenant) => (
                         <tr key={tenant.tenantId} className="hover:bg-slate-50/50 transition-colors">
-                          <td className="px-4 py-3 font-semibold text-[#16182B]">{tenant.tenantName}</td>
+                          <td className="px-4 py-3 font-semibold text-foreground">{tenant.tenantName}</td>
                           <td className="px-4 py-3 font-mono text-slate-600">{tenant.used}</td>
                           <td className="px-4 py-3 font-mono text-slate-600">{tenant.limit || "∞"}</td>
                           <td className="px-4 py-3 font-mono text-slate-600">{tenant.calls24h}</td>
@@ -273,10 +273,10 @@ export default function SuperAdminAiMonitorPage() {
                 </div>
               </Card>
 
-              <Card className="rounded-2xl border-[#DEDDE6]/50 bg-white/80 shadow-xl p-6 text-[#16182B] backdrop-blur-md">
+              <Card className="rounded-xl border-border bg-white/80 shadow-xl p-6 text-foreground">
                 <div className="mb-4 flex items-center gap-2">
                   <AlertTriangle className="h-5 w-5 text-amber-500" />
-                  <h2 className="text-base font-bold text-[#16182B]">Slowest AI Calls</h2>
+                  <h2 className="text-base font-semibold text-foreground">Slowest AI Calls</h2>
                 </div>
                 <div className="space-y-2">
                   {slowest.length === 0 ? (
@@ -288,7 +288,7 @@ export default function SuperAdminAiMonitorPage() {
                         className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-xs"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-[#16182B]">{call.tenantName}</span>
+                          <span className="font-semibold text-foreground">{call.tenantName}</span>
                           <span className={latencyTone(call.latencyMs)}>{call.latencyMs}ms</span>
                         </div>
                         <p className="mt-1 text-[10px] text-slate-400 font-semibold leading-none mt-2">

@@ -27,14 +27,14 @@ function KnowledgeSettingsPanelContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2 border-b border-[#DEDDE6]/60 pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-border pb-4">
         <button
           type="button"
           onClick={() => setActiveTab("articles")}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
             activeTab === "articles"
-              ? "bg-[#4636D7] text-white"
-              : "bg-[#F3F3F6] text-[#4B4F63] hover:bg-[#ECEBFF]"
+              ? "bg-primary text-white"
+              : "bg-secondary text-muted-foreground hover:bg-primary-soft"
           }`}
         >
           <BookOpen size={16} />
@@ -45,8 +45,8 @@ function KnowledgeSettingsPanelContent() {
           onClick={() => setActiveTab("documents")}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
             activeTab === "documents"
-              ? "bg-[#4636D7] text-white"
-              : "bg-[#F3F3F6] text-[#4B4F63] hover:bg-[#ECEBFF]"
+              ? "bg-primary text-white"
+              : "bg-secondary text-muted-foreground hover:bg-primary-soft"
           }`}
         >
           <FileText size={16} />
@@ -63,7 +63,7 @@ export function KnowledgeSettingsPanel() {
   return (
     <Suspense
       fallback={
-        <div className="py-8 text-center text-sm text-[#767A8C]">Loading knowledge settings...</div>
+        <div className="py-8 text-center text-sm text-muted-foreground">Loading knowledge settings...</div>
       }
     >
       <KnowledgeSettingsPanelContent />

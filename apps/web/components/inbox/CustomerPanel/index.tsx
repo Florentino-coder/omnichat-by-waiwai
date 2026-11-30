@@ -197,7 +197,7 @@ export function CustomerPanel({
     return (
       <button
         onClick={() => toggleSection(key)}
-        className="flex w-full items-center justify-between py-4 text-left font-heading font-semibold text-[#6B6D7A] hover:text-foreground transition-colors"
+        className="flex w-full items-center justify-between py-4 text-left font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
         type="button"
       >
         <span className="flex items-center gap-2 text-base">
@@ -217,10 +217,10 @@ export function CustomerPanel({
   const renderQuickReplyHeader = () => {
     const isExpanded = expanded.quickReply;
     return (
-      <div className="flex w-full items-center justify-between py-4 text-left font-heading font-semibold text-[#6B6D7A] transition-colors">
+      <div className="flex w-full items-center justify-between py-4 text-left font-heading font-semibold text-muted-foreground transition-colors">
         <button
           onClick={() => toggleSection("quickReply")}
-          className="flex flex-1 items-center gap-2 text-base text-[#6B6D7A] hover:text-foreground transition-colors"
+          className="flex flex-1 items-center gap-2 text-base text-muted-foreground hover:text-foreground transition-colors"
           type="button"
         >
           <Zap size={17} aria-hidden="true" />
@@ -285,10 +285,10 @@ export function CustomerPanel({
               <img
                 src={lineProfile.pictureUrl}
                 alt=""
-                className="h-16 w-16 rounded-full border-2 border-[#CFD5FF] object-cover shadow-sm"
+                className="h-16 w-16 rounded-full border-2 border-border object-cover shadow-sm"
               />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#CFD5FF] bg-[#EEF1FF] text-3xl font-medium text-primary">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-border bg-primary-soft text-3xl font-medium text-primary">
                 {customerInitial}
               </div>
             )}
@@ -299,7 +299,7 @@ export function CustomerPanel({
                 <p className="mt-1 truncate text-sm text-muted-foreground">{lineProfile.statusMessage}</p>
               ) : null}
               {lineProfile?.language ? (
-                <span className="mt-2 inline-flex rounded-full bg-[#F0F0F5] px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                <span className="mt-2 inline-flex rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-muted-foreground">
                   {lineProfile.language}
                 </span>
               ) : null}
@@ -308,7 +308,7 @@ export function CustomerPanel({
         </div>
 
         <section className="flex items-center justify-between border-b border-border px-6 py-5">
-          <p className="text-base font-medium text-[#60636F]">สถานะแชท</p>
+          <p className="text-base font-medium text-muted-foreground">สถานะแชท</p>
           <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: statusDot(status) }} />
             {statusLabel(status)}
@@ -329,20 +329,20 @@ export function CustomerPanel({
         {/* สรุปบทสนทนา (AI) */}
         {enableAiSuggest && (
           <section className="border-b border-border px-6">
-            {renderSectionHeader(t.summaryTitle, <Sparkles size={17} className="text-purple-500" aria-hidden="true" />, "summary")}
+            {renderSectionHeader(t.summaryTitle, <Sparkles size={17} className="text-muted-light" aria-hidden="true" />, "summary")}
             <div
-              className={`transition-all duration-300 ease-in-out overflow-hidden ${
+              className={`transition-colors duration-300 ease-in-out overflow-hidden ${
                 expanded.summary ? "max-h-[500px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
               }`}
             >
               {summary ? (
-                <div className="rounded-xl border border-purple-100 bg-purple-50/40 p-4 text-sm text-foreground">
+                <div className="rounded-xl border border-border bg-primary-soft p-4 text-sm text-foreground">
                   <p className="whitespace-pre-wrap leading-relaxed text-slate-700 dark:text-zinc-300 font-medium">
                     {summary}
                   </p>
                   <button
                     type="button"
-                    className="mt-3 text-xs font-semibold text-purple-600 hover:text-purple-700 transition-colors disabled:opacity-60"
+                    className="mt-3 text-xs font-semibold text-primary hover:text-primary transition-colors disabled:opacity-60"
                     onClick={handleGenerateSummary}
                     disabled={isGeneratingSummary || rateLimitLock}
                   >
@@ -351,14 +351,14 @@ export function CustomerPanel({
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center">
-                  <Sparkles size={24} className="text-purple-400 mb-2 animate-pulse" />
+                  <Sparkles size={24} className="text-muted-light mb-2 animate-pulse" />
                   <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
                     {t.summaryPlaceholder}
                   </p>
                   <Button
                     type="button"
                     size="sm"
-                    className="bg-gradient-to-r from-violet-500 to-indigo-600 text-white font-semibold hover:from-violet-600 hover:to-indigo-700 shadow-sm rounded-xl px-4 disabled:from-slate-300 disabled:to-slate-400 disabled:opacity-60"
+                    className="bg-primary text-white font-semibold hover:bg-primary-hover rounded-xl px-4 disabled:bg-muted-light disabled:opacity-60"
                     onClick={handleGenerateSummary}
                     disabled={isGeneratingSummary || rateLimitLock}
                   >
@@ -377,7 +377,7 @@ export function CustomerPanel({
         <section className="border-b border-border px-6">
           {renderSectionHeader("มอบหมายให้", <UserPlus size={17} aria-hidden="true" />, "assign")}
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`transition-colors duration-300 ease-in-out overflow-hidden ${
               expanded.assign ? "max-h-[300px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
             }`}
           >
@@ -397,7 +397,7 @@ export function CustomerPanel({
         <section className="border-b border-border px-6">
           {renderSectionHeader("แท็ก", <Tags size={17} aria-hidden="true" />, "tags")}
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`transition-colors duration-300 ease-in-out overflow-hidden ${
               expanded.tags ? "max-h-[400px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
             }`}
           >
@@ -459,7 +459,7 @@ export function CustomerPanel({
         <section id="quick-reply-section" className="border-b border-border px-6">
           {renderQuickReplyHeader()}
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`transition-colors duration-300 ease-in-out overflow-hidden ${
               expanded.quickReply ? "max-h-[500px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
             }`}
           >
@@ -478,13 +478,13 @@ export function CustomerPanel({
         <section className="border-b border-border px-6">
           {renderSectionHeader("โน้ตภายใน", <StickyNote size={17} aria-hidden="true" />, "notes")}
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`transition-colors duration-300 ease-in-out overflow-hidden ${
               expanded.notes ? "max-h-[500px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
             }`}
           >
             <textarea
               aria-label="Internal note"
-              className="min-h-24 w-full resize-none rounded-xl border border-border bg-[#F7F6FB] px-3 py-3 text-sm outline-none focus:border-primary"
+              className="min-h-24 w-full resize-none rounded-xl border border-border bg-surface px-3 py-3 text-sm outline-none focus:border-primary"
               disabled={disabled || isSavingNote}
               maxLength={2000}
               onChange={(event) => onNoteDraftChange?.(event.target.value)}
@@ -524,7 +524,7 @@ export function CustomerPanel({
         <section className="border-b border-border px-6">
           {renderSectionHeader("Contact", <Smartphone size={17} aria-hidden="true" />, "contact")}
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`transition-colors duration-300 ease-in-out overflow-hidden ${
               expanded.contact ? "max-h-[500px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
             }`}
           >
@@ -673,7 +673,7 @@ export function CustomerPanel({
         <section className="border-b border-border px-6">
           {renderSectionHeader("Channel", <Globe size={17} aria-hidden="true" />, "channel")}
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`transition-colors duration-300 ease-in-out overflow-hidden ${
               expanded.channel ? "max-h-[300px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
             }`}
           >
@@ -690,7 +690,7 @@ export function CustomerPanel({
         <section className="px-6">
           {renderSectionHeader("Latest message", <MessageSquare size={17} aria-hidden="true" />, "latestMessage")}
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`transition-colors duration-300 ease-in-out overflow-hidden ${
               expanded.latestMessage ? "max-h-[200px] opacity-100 pb-5" : "max-h-0 opacity-0 pointer-events-none pb-0"
             }`}
           >
