@@ -50,7 +50,8 @@ export type AiAutoReplySkipReason =
   | "knowledge_only"
   | "policy_blocked"
   | "human_handler"
-  | "paused";
+  | "paused"
+  | "tenant_suspended";
 
 export function getTenantLocalHour(timezone: string, date = new Date()): number {
   try {

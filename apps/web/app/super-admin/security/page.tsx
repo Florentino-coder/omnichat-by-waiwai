@@ -99,7 +99,7 @@ export default function SuperAdminSecurityPage() {
   }
 
   return (
-    <div className="h-screen overflow-y-auto bg-[#F7F7FA] p-4">
+    <div className="h-full overflow-y-auto p-4">
       <div className="flex min-h-full items-center justify-center">
         <Card className="w-full max-w-md space-y-5 bg-white p-6">
           <div className="flex items-center gap-3">

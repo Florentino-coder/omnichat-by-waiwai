@@ -385,6 +385,18 @@ describe("Stage 11 AI agent flow (in-memory e2e)", () => {
       expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "skipped", reason: "mode_blocked" });
     });
 
+    it("never answers for a suspended tenant and does not hand off", async () => {
+      const world = createWorld([reply(0.99, "should not send")]);
+      const a = seedTenant(world.prisma, "a");
+      world.prisma.tenant.rows.forEach((row: Row) => {
+        if (row.id === a.tenantId) row.isActive = false;
+      });
+
+      expect(await world.orchestrator.run(job(a))).toEqual({ outcome: "skipped", reason: "tenant_suspended" });
+      expect(world.llm.calls).toBe(0);
+      expect(conversationRow(world, a)).toEqual(expect.objectContaining({ handler: "AI" }));
+    });
+
     it("hands off with plan_limit when credits are used up", async () => {
       const world = createWorld([reply(0.99, "no")]);
       const a = seedTenant(world.prisma, "a", { credits: 5, used: 5 });

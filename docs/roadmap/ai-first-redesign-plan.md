@@ -512,6 +512,16 @@ PLAN_LIMIT_UPDATED
 - Integration: super-admin route ต้องเป็น super owner เท่านั้น (tenant OWNER ได้ 403)
 - E2E: suspend แล้ว user ของ tenant นั้นเรียก API ไม่ได้ และ tenant อื่นไม่โดนผลกระทบ
 
+### ที่ทำจริง (2026-11-30)
+
+- API: `GET /super-admin/overview`, `GET /super-admin/tenants/:id`, `PATCH /super-admin/tenants/:id/status`, `GET /super-admin/plans`, `PATCH /super-admin/plans/:planId` (รายละเอียดใน `docs/api/super-owner-console.md`), AuditAction ใหม่ 3 ตัว + migration `20261130090000_super_owner_console`
+- Suspend: `TenantGuard` เช็ค `Tenant.isActive` ทุก request (cache 30 วินาที ล้างทันทีเมื่อเปลี่ยนสถานะ), AI agent ข้ามด้วย `tenant_suspended`, webhook ยังเก็บข้อความ
+- Web: shell ใหม่ใน `super-admin/layout.tsx` (sidebar/topbar โทนมืด accent อำพัน), หน้า Overview, Tenants (ค้นหา, กรองสถานะ, สร้างผ่าน dialog), Tenant detail (เปลี่ยน plan, suspend พร้อมเหตุผล, usage, activity 30 วัน, สมาชิก, LINE channel), Plans (แก้ limit), หน้าเดิม AI / Backups / Integrations / Security ย้ายเข้า shell
+- ต่างจากแผน:
+  - พื้นที่เนื้อหายังเป็นโทนสว่าง เฉพาะ sidebar กับ topbar เป็นโทนมืด และใช้สีอำพันแทนเขียวทั้ง console (ผ่าน `.platform-console`) เพื่อไม่ต้อง restyle หน้าเดิมทุกหน้า
+  - `AuditLog.tenantId` บังคับมีค่า เลยบันทึก `PLAN_LIMIT_UPDATED` ลง audit log ของทุก tenant ที่ใช้ plan นั้น ถ้าไม่มี tenant ใช้ plan นั้นจะเขียนแค่ log ของ server
+  - "ค่า LLM ต่อ provider" แสดงเป็นจำนวน call และ latency ต่อ provider (ยังไม่มีข้อมูลราคา)
+
 ---
 
 ## 9. ลำดับและการ merge

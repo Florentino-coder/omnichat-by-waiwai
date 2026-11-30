@@ -85,7 +85,7 @@ export default function SuperAdminIntegrationsPage() {
   }
 
   return (
-    <div className="h-screen overflow-y-auto bg-[#F7F7FA]">
+    <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

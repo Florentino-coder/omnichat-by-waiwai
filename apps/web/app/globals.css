@@ -45,3 +45,10 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+/* Super Owner Console: same ramp, amber accent so the platform never looks like a tenant workspace. */
+.platform-console {
+  --primary: #9A6A12;
+  --primary-hover: #7E560E;
+  --primary-soft: #F7EEDC;
+}

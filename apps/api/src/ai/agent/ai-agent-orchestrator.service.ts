@@ -258,11 +258,16 @@ export class AiAgentOrchestratorService {
           aiTurnCount: true
         }
       }),
-      this.prisma.tenant.findUnique({ where: { id: ctx.tenantId }, select: { planId: true } })
+      this.prisma.tenant.findUnique({ where: { id: ctx.tenantId }, select: { planId: true, isActive: true } })
     ]);
 
     if (!conversation || !tenant) {
       return { outcome: "skipped", reason: "not_found" };
+    }
+
+    // Super Owner suspended this tenant: keep storing messages, never answer.
+    if (tenant.isActive === false) {
+      return this.skip(ctx, "tenant_suspended");
     }
 
     if (!ctx.customerText.trim()) {

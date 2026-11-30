@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, UseGuards, Patch } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards, Patch } from "@nestjs/common";
 import { SuperAdminService } from "./super-admin.service";
 import { AiMonitorService } from "./ai-monitor.service";
 import { IntegrationsAdminService } from "./integrations-admin.service";
@@ -6,6 +6,9 @@ import { SuspendConnectionDto } from "./dto/suspend-connection.dto";
 import { AiQaService } from "../ai/ai-qa.service";
 import { BackupService } from "../backup/backup.service";
 import { CreateTenantOwnerDto } from "./dto/create-tenant-owner.dto";
+import { UpdatePlanLimitDto } from "./dto/update-plan-limit.dto";
+import { UpdateTenantStatusDto } from "./dto/update-tenant-status.dto";
+import { PlatformConsoleService } from "./platform-console.service";
 import { UpdateTenantPlanDto } from "../tenants/dto/update-tenant-plan.dto";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { SuperOwnerGuard } from "./guards/super-owner.guard";
@@ -20,12 +23,46 @@ export class SuperAdminController {
     private readonly aiMonitorService: AiMonitorService,
     private readonly aiQaService: AiQaService,
     private readonly backupService: BackupService,
-    private readonly integrationsAdminService: IntegrationsAdminService
+    private readonly integrationsAdminService: IntegrationsAdminService,
+    private readonly platformConsoleService: PlatformConsoleService
   ) {}
+
+  @Get("overview")
+  getOverview() {
+    return this.platformConsoleService.getOverview();
+  }
+
+  @Get("plans")
+  listPlans() {
+    return this.platformConsoleService.listPlans();
+  }
+
+  @Patch("plans/:planId")
+  updatePlanLimit(
+    @TenantCtx() ctx: JwtTenantPayload,
+    @Param("planId") planId: string,
+    @Body() dto: UpdatePlanLimitDto
+  ) {
+    return this.platformConsoleService.updatePlanLimit(ctx.sub, planId, dto);
+  }
 
   @Get("tenants")
   listTenants() {
     return this.superAdminService.listTenants();
+  }
+
+  @Get("tenants/:id")
+  getTenant(@Param("id", new ParseUUIDPipe()) tenantId: string) {
+    return this.platformConsoleService.getTenantDetail(tenantId);
+  }
+
+  @Patch("tenants/:id/status")
+  updateTenantStatus(
+    @TenantCtx() ctx: JwtTenantPayload,
+    @Param("id", new ParseUUIDPipe()) tenantId: string,
+    @Body() dto: UpdateTenantStatusDto
+  ) {
+    return this.platformConsoleService.setTenantStatus(ctx.sub, tenantId, dto);
   }
 
   @Post("tenants")

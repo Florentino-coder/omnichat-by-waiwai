@@ -1,23 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowLeft,
   CheckCircle2,
   Database,
   HardDrive,
-  LogOut,
   Play,
   RefreshCw,
-  XCircle,
-  MessageSquare
+  XCircle
 } from "lucide-react";
 import { Badge, Button, Card } from "@omnichat/ui";
 import { apiFetch } from "../../lib/api-client";
-import { clearAuthSessionCookies } from "../../lib/session-cookies";
 import { useSuperOwnerGate } from "../../lib/use-super-owner-gate";
+import { GateFallback } from "../console-ui";
 
 type BackupRun = {
   id: string;
@@ -97,7 +93,6 @@ function healthTone(status: BackupHealth["status"]): string {
 }
 
 export default function SuperAdminBackupsPage() {
-  const router = useRouter();
   const { isLoading: isAuthGateLoading, isReady: isAuthenticated } = useSuperOwnerGate();
   const [runs, setRuns] = useState<BackupRun[]>([]);
   const [health, setHealth] = useState<BackupHealth | null>(null);
@@ -134,14 +129,6 @@ export default function SuperAdminBackupsPage() {
     }
   }, [isAuthenticated, loadBackupOps]);
 
-  const handleLogout = () => {
-    window.localStorage.removeItem("omnichat.accessToken");
-    window.localStorage.removeItem("omnichat.refreshToken");
-    window.localStorage.removeItem("omnichat.user");
-    clearAuthSessionCookies();
-    router.push("/login");
-  };
-
   const handleTriggerBackup = async () => {
     setIsTriggering(true);
     setError(null);
@@ -158,56 +145,16 @@ export default function SuperAdminBackupsPage() {
   };
 
   if (isAuthGateLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#F7F7FA] to-[#EBEBFF] text-[#16182B]">
-        <div className="flex flex-col items-center gap-3">
-          <RefreshCw className="h-8 w-8 animate-spin text-[#4636D7]" />
-          <p className="text-sm font-medium text-slate-500">Verifying authorization...</p>
-        </div>
-      </div>
-    );
+    return <GateFallback />;
   }
 
   return (
-    <div className="h-screen overflow-y-auto bg-gradient-to-b from-[#F7F7FA] via-[#FCFCFD] to-[#EBEBFF] text-[#16182B] font-sans selection:bg-[#4636D7] selection:text-white relative overflow-x-hidden">
-      
-      {/* Background gradients */}
-      <div className="absolute top-1/4 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-[#ECEBFF] opacity-70 blur-3xl" />
-      <div className="absolute top-10 right-10 -z-10 h-96 w-96 rounded-full bg-blue-100/40 opacity-50 blur-3xl" />
-
-      <header className="relative z-10 border-b border-white/50 bg-white/70 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4636D7] to-[#8B5CF6] text-white shadow-md shadow-indigo-200">
-              <MessageSquare className="h-5.5 w-5.5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-[#16182B] flex items-center gap-2">
-                Backup Operations
-              </h1>
-              <p className="text-[10px] text-slate-500 font-medium leading-none mt-1">Database backups in R2 `chatwai-backups`</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => router.push("/super-admin")}
-              className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-700 hover:text-[#4636D7] bg-white border border-[#DEDDE6] hover:border-[#4636D7]/20 rounded-xl transition-all shadow-sm"
-            >
-              <ArrowLeft size={14} />
-              Console
-            </button>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 border border-rose-100 hover:border-rose-600 rounded-xl transition-all shadow-sm"
-            >
-              <LogOut size={14} />
-              Sign Out
-            </button>
-          </div>
+    <div className="h-full overflow-y-auto">
+      <main className="mx-auto max-w-7xl space-y-8 px-6 py-8">
+        <div className="space-y-1">
+          <h1 className="font-heading text-2xl font-medium text-foreground">Backups</h1>
+          <p className="text-sm text-muted-foreground">Database backups for the whole platform</p>
         </div>
-      </header>
-
-      <main className="relative z-10 max-w-7xl mx-auto px-6 py-8 space-y-8">
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card className="bg-white/80 border-[#DEDDE6]/50 shadow-md p-5 rounded-2xl backdrop-blur-md text-[#16182B]">
             <div className="flex items-center gap-3 mb-3">
