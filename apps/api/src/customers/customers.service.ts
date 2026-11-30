@@ -41,7 +41,14 @@ export class CustomersService {
           attributes: true,
           notes: true,
           createdAt: true,
-          updatedAt: true
+          updatedAt: true,
+          _count: { select: { conversations: { where: { tenantId, deletedAt: null } } } },
+          conversations: {
+            where: { tenantId, deletedAt: null },
+            orderBy: { lastMessageAt: { sort: "desc", nulls: "last" } },
+            take: 1,
+            select: { lastMessageAt: true, handler: true }
+          }
         }
       }),
       this.prisma.customer.count({ where })
@@ -57,6 +64,9 @@ export class CustomersService {
         email: customer.email,
         attributes: customer.attributes ?? {},
         notes: customer.notes,
+        conversation_count: customer._count.conversations,
+        last_message_at: customer.conversations[0]?.lastMessageAt ?? null,
+        handler: customer.conversations[0]?.handler ?? null,
         created_at: customer.createdAt,
         updated_at: customer.updatedAt
       })),
@@ -84,7 +94,9 @@ export class CustomersService {
         tenantId,
         deletedAt: null
       },
+      orderBy: { lastMessageAt: { sort: "desc", nulls: "last" } },
       include: {
+        lineChannel: { select: { name: true } },
         tagLinks: {
           where: { deletedAt: null },
           include: { tag: true }
@@ -126,7 +138,14 @@ export class CustomersService {
       attributes: customer.attributes ?? {},
       customer_notes: customer.notes ?? null,
       tags,
-      notes
+      notes,
+      conversations: conversations.map((conv) => ({
+        id: conv.id,
+        channel_name: conv.lineChannel?.name ?? null,
+        status: conv.status,
+        handler: conv.handler,
+        last_message_at: conv.lastMessageAt
+      }))
     };
   }
 

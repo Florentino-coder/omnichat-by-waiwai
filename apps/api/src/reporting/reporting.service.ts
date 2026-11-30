@@ -262,7 +262,7 @@ export class ReportingService {
     const [runs, handoffLogs] = await Promise.all([
       this.prisma.aiAgentRun.findMany({
         where: { tenantId, createdAt },
-        select: { conversationId: true, outcome: true, latencyMs: true, creditsUsed: true }
+        select: { conversationId: true, outcome: true, latencyMs: true, creditsUsed: true, createdAt: true }
       }),
       this.prisma.auditLog.findMany({
         where: { tenantId, action: AuditAction.AI_HANDOFF_TO_HUMAN, createdAt },
@@ -280,6 +280,11 @@ export class ReportingService {
     const handedOffConversations = new Set<string>();
     const replyLatencies: number[] = [];
     let creditsUsed = 0;
+    // Per UTC day (same bucketing as getCharts): conversations AI worked on, and those it handed off.
+    const dailyBuckets = new Map<string, { withAi: Set<string>; handedOff: Set<string> }>();
+    for (const cursor = new Date(fromDate.getTime()); cursor <= toDate; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
+      dailyBuckets.set(cursor.toISOString().split("T")[0], { withAi: new Set(), handedOff: new Set() });
+    }
 
     for (const run of runs) {
       const outcome = run.outcome ?? AiAgentRunOutcome.FAILED;
@@ -293,6 +298,13 @@ export class ReportingService {
       }
       if (outcome === AiAgentRunOutcome.REPLIED && typeof run.latencyMs === "number") {
         replyLatencies.push(run.latencyMs);
+      }
+      const bucket = dailyBuckets.get(run.createdAt.toISOString().split("T")[0]);
+      if (bucket && outcome !== AiAgentRunOutcome.SKIPPED) {
+        bucket.withAi.add(run.conversationId);
+        if (outcome === AiAgentRunOutcome.HANDED_OFF) {
+          bucket.handedOff.add(run.conversationId);
+        }
       }
     }
 
@@ -335,7 +347,12 @@ export class ReportingService {
         p50: percentile(replyLatencies, 0.5),
         p95: percentile(replyLatencies, 0.95)
       },
-      creditsUsed
+      creditsUsed,
+      daily: Array.from(dailyBuckets.entries()).map(([date, bucket]) => ({
+        date,
+        aiOnly: [...bucket.withAi].filter((conversationId) => !bucket.handedOff.has(conversationId)).length,
+        handedOff: bucket.handedOff.size
+      }))
     };
   }
 

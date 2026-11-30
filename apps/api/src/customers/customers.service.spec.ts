@@ -53,6 +53,10 @@ describe("CustomersService", () => {
       prisma.conversation.findMany.mockResolvedValue([
         {
           id: "conv-1",
+          status: "OPEN",
+          handler: "AI",
+          lastMessageAt: now,
+          lineChannel: { name: "Main LINE" },
           tagLinks: [
             {
               tag: {
@@ -91,6 +95,9 @@ describe("CustomersService", () => {
         notes: [
           { text: "New note", created_at: now },
           { text: "Old note", created_at: oldDate }
+        ],
+        conversations: [
+          { id: "conv-1", channel_name: "Main LINE", status: "OPEN", handler: "AI", last_message_at: now }
         ]
       });
 
@@ -108,7 +115,9 @@ describe("CustomersService", () => {
           tenantId: "tenant-1",
           deletedAt: null
         },
+        orderBy: { lastMessageAt: { sort: "desc", nulls: "last" } },
         include: {
+          lineChannel: { select: { name: true } },
           tagLinks: {
             where: { deletedAt: null },
             include: { tag: true }

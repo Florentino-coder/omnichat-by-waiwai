@@ -26,7 +26,7 @@ describe("/app index", () => {
   beforeEach(() => replaceMock.mockReset());
 
   it.each([
-    ["OWNER", "/app/inbox"],
+    ["OWNER", "/app/home"],
     ["AGENT", "/app/inbox"],
     ["QC", "/app/qa"],
     ["VIEWER", "/app/reports"]
