@@ -48,7 +48,9 @@ export type AiAutoReplySkipReason =
   | "provider_unavailable"
   | "low_confidence"
   | "knowledge_only"
-  | "policy_blocked";
+  | "policy_blocked"
+  | "human_handler"
+  | "paused";
 
 export function getTenantLocalHour(timezone: string, date = new Date()): number {
   try {

@@ -12,8 +12,7 @@ import { MonitorService } from "../monitor/monitor.service";
 import { ScenarioService } from "../scenario/scenario.service";
 import { AutomationService } from "../automation/automation.service";
 import { AutomationTriggerType } from "@prisma/client";
-import { AiAutoReplyService } from "../ai/ai-auto-reply.service";
-import { AiHybridDraftService } from "../ai/ai-hybrid-draft.service";
+import { AiAgentQueueService } from "../ai/agent/ai-agent-queue.service";
 import { SlipService } from "../slip/slip.service";
 
 type LineWebhookPayload = {
@@ -64,8 +63,7 @@ export class LineWebhookService {
     private readonly scenarioService?: ScenarioService,
     @Inject(forwardRef(() => AutomationService))
     private readonly automationService?: AutomationService,
-    private readonly aiAutoReplyService?: AiAutoReplyService,
-    private readonly aiHybridDraftService?: AiHybridDraftService,
+    private readonly aiAgentQueueService?: AiAgentQueueService,
     private readonly slipService?: SlipService
   ) { }
 
@@ -363,45 +361,28 @@ export class LineWebhookService {
               );
             });
 
-          if (this.aiAutoReplyService) {
-            const autoReplyResult = await this.aiAutoReplyService
-              .tryAutoReply({
-                tenantId: channel.tenantId,
-                conversationId: conversation.id,
-                inboundMessageId: message.id,
-                messageText: lineMessage.text ?? ""
-              })
-              .catch((error: unknown) => {
-                this.logger.error(
-                  "Failed to process AI auto-reply for inbound message",
-                  error instanceof Error ? error.stack : error
-                );
-                return { outcome: "failed" as const, reason: "error" };
-              });
-
-            const shouldTriggerHybrid =
-              autoReplyResult.outcome === "skipped" &&
-              (autoReplyResult.reason === "disabled" || autoReplyResult.reason === "mode_blocked");
-
-            if (shouldTriggerHybrid && this.aiHybridDraftService) {
-              const settings = await this.prisma.tenantSettings.findUnique({
-                where: { tenantId: channel.tenantId }
-              });
-              if (settings?.enableHybridAutoDraft && settings?.enableAiSuggest) {
-                await this.aiHybridDraftService
-                  .tryHybridDraft(
-                    channel.tenantId,
-                    conversation.id,
-                    message.id,
-                    lineMessage.text ?? ""
-                  )
-                  .catch((err) =>
-                    this.logger.error("Failed to trigger background auto-draft suggestion", err)
-                  );
-              }
-            }
-          }
         }
+      }
+
+      if (
+        this.aiAgentQueueService &&
+        messageType === MessageType.TEXT &&
+        lineMessage.text?.trim()
+      ) {
+        // Stage 11: the AI agent runs in its own queue (debounced, locked and
+        // idempotent per message) so a slow LLM never holds up the webhook job.
+        await this.aiAgentQueueService
+          .enqueue({
+            tenantId: channel.tenantId,
+            conversationId: conversation.id,
+            inboundMessageId: message.id
+          })
+          .catch((error: unknown) => {
+            this.logger.error(
+              "Failed to enqueue AI agent job for inbound message",
+              error instanceof Error ? error.stack : error
+            );
+          });
       }
 
       if (flowId && this.monitorService) {

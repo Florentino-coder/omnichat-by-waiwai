@@ -135,6 +135,16 @@ enum AuditAction {
   INTEGRATION_SECRET_ROTATED
   INTEGRATION_SUSPENDED
   INTEGRATION_RESUMED
+
+  // Stage 11 — Full AI Agent
+  AI_AGENT_SETTINGS_UPDATED
+  AI_HANDOFF_TO_HUMAN
+  AI_HANDBACK_TO_AI
+  CONVERSATION_TAKEN_OVER
+  AI_TOOL_EXECUTED
+  AI_TOOL_FAILED
+  MEMBER_AVAILABILITY_CHANGED
+  CUSTOMER_UPDATED
 }
 
 enum BackupRunType {
@@ -218,6 +228,24 @@ enum AiAutoReplyMode {
   OFF_HOURS_ONLY
 }
 
+enum ConversationHandler {
+  AI
+  HUMAN
+}
+
+enum AiAgentRunOutcome {
+  REPLIED
+  HANDED_OFF
+  SKIPPED
+  FAILED
+}
+
+enum MemberAvailability {
+  ONLINE
+  AWAY
+  OFFLINE
+}
+
 // ============================================================
 // TENANT
 // ============================================================
@@ -264,6 +292,7 @@ model Tenant {
   aiTrainingPairs           AiTrainingPair[]
   aiQaScores                AiQaScore[]
   slipVerifications         SlipVerification[]
+  aiAgentRuns               AiAgentRun[]
 
   @@index([slug])
   @@index([planId])
@@ -316,6 +345,14 @@ model TenantSettings {
   slipResultFailedMessage     String  @default("ข้อมูลไม่ถูกต้อง รบกวนตรวจสอบใหม่อีกครั้ง") @map("slip_result_failed_message")
   slipResultManualReviewMessage String @default("ระบบกำลังตรวจสอบเพิ่มเติมค่ะ เจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุดนะคะ 🙏") @map("slip_result_manual_review_message")
   slipResultDuplicateMessage String @default("ระบบตรวจพบว่าสลิปนี้เคยส่งมาทวนสอบแล้วค่ะ หากโอนซ้ำโดยไม่ได้ตั้งใจหรือต้องการความช่วยเหลือเพิ่มเติม สามารถพิมพ์แจ้งเจ้าหน้าที่ตรงนี้ได้เลยนะคะ 🙏") @map("slip_result_duplicate_message")
+  // Stage 11 — Full AI Agent
+  aiAgentName              String   @default("น้องไว") @map("ai_agent_name")
+  aiAgentPersona           String?  @map("ai_agent_persona")
+  aiMaxTurnsBeforeHandoff  Int      @default(8)   @map("ai_max_turns_before_handoff")
+  aiHandBackAfterMinutes   Int      @default(30)  @map("ai_hand_back_after_minutes")
+  aiDebounceSeconds        Int      @default(4)   @map("ai_debounce_seconds")
+  aiEnabledTools           String[] @default(["add_tag", "update_customer", "verify_slip", "close_conversation", "handoff"]) @map("ai_enabled_tools")
+  aiHandoffMessage         String   @default("ขอส่งต่อให้เจ้าหน้าที่นะคะ รอสักครู่ค่ะ") @map("ai_handoff_message")
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 
@@ -403,6 +440,8 @@ model WorkspaceMember {
   isActive    Boolean   @default(true)
   joinedAt    DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  availability          MemberAvailability @default(OFFLINE)
+  availabilityChangedAt DateTime?          @map("availability_changed_at")
 
   assignedConversations Conversation[]             @relation("AssignedConversations")
   internalNotes         ConversationInternalNote[]
@@ -582,6 +621,13 @@ model Conversation {
   deletedAt           DateTime?
   customerId          String?              @map("customer_id")
   customer            Customer?            @relation(fields: [customerId], references: [id])
+  // Stage 11 — Full AI Agent
+  handler             ConversationHandler  @default(AI)
+  handlerChangedAt    DateTime?            @map("handler_changed_at")
+  handoffReason       String?              @map("handoff_reason")
+  handoffSummary      String?              @map("handoff_summary")
+  aiPausedUntil       DateTime?            @map("ai_paused_until")
+  aiTurnCount         Int                  @default(0) @map("ai_turn_count")
 
   messages      Message[]
   tagLinks      ConversationTagLink[]
@@ -592,6 +638,7 @@ model Conversation {
   aiTrainingPairs AiTrainingPair[]
   aiQaScores      AiQaScore[]
   slipVerifications SlipVerification[]
+  aiAgentRuns       AiAgentRun[]
 
   @@unique([tenantId, source, lineChannelId, externalThreadId])
   @@index([tenantId])
@@ -603,7 +650,34 @@ model Conversation {
   @@index([tenantId, deletedAt, lastMessageAt])
   @@index([tenantId, status, deletedAt, lastMessageAt])
   @@index([tenantId, assignedToMemberId, deletedAt, lastMessageAt])
+  @@index([tenantId, handler, status])
   @@map("conversations")
+}
+
+model AiAgentRun {
+  id               String             @id @default(uuid())
+  tenantId         String             @map("tenant_id")
+  tenant           Tenant             @relation(fields: [tenantId], references: [id])
+  conversationId   String             @map("conversation_id")
+  conversation     Conversation       @relation(fields: [conversationId], references: [id])
+  inboundMessageId String             @unique @map("inbound_message_id") // idempotency
+  outcome          AiAgentRunOutcome?
+  confidence       Float?
+  toolCalls        Json?              @map("tool_calls") // [{ name, args, result, ok }]
+  provider         String?
+  model            String?
+  latencyMs        Int?               @map("latency_ms")
+  inputTokens      Int?               @map("input_tokens")
+  outputTokens     Int?               @map("output_tokens")
+  creditsUsed      Int                @default(0) @map("credits_used")
+  errorCode        String?            @map("error_code")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, outcome])
+  @@index([conversationId])
+  @@map("ai_agent_runs")
 }
 
 model ConversationTag {
@@ -967,6 +1041,8 @@ model Customer {
   avatarUrl   String?   @map("avatar_url")
   phone       String?
   email       String?
+  attributes  Json?     // key/value facts the AI collected (address, size, preferences)
+  notes       String?
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
   deletedAt   DateTime? @map("deleted_at")

@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { AuditAction, MessageDirection } from "@prisma/client";
+import { AiAgentRunOutcome, AuditAction, MessageDirection } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AI_SUGGEST_USAGE_METRIC } from "../inbox/thai-speech.util";
 import { AiQaService } from "../ai/ai-qa.service";
@@ -254,6 +254,91 @@ export class ReportingService {
     };
   }
 
+  /** Stage 11: how much the AI agent handled by itself and why it handed off. */
+  async getAiAgentReport(tenantId: string, from?: string, to?: string) {
+    const { fromDate, toDate } = this.parseDateRange(from, to);
+    const createdAt = { gte: fromDate, lte: toDate };
+
+    const [runs, handoffLogs] = await Promise.all([
+      this.prisma.aiAgentRun.findMany({
+        where: { tenantId, createdAt },
+        select: { conversationId: true, outcome: true, latencyMs: true, creditsUsed: true }
+      }),
+      this.prisma.auditLog.findMany({
+        where: { tenantId, action: AuditAction.AI_HANDOFF_TO_HUMAN, createdAt },
+        select: { metadata: true }
+      })
+    ]);
+
+    const outcomes: Record<string, number> = {
+      [AiAgentRunOutcome.REPLIED]: 0,
+      [AiAgentRunOutcome.HANDED_OFF]: 0,
+      [AiAgentRunOutcome.SKIPPED]: 0,
+      [AiAgentRunOutcome.FAILED]: 0
+    };
+    const aiConversations = new Set<string>();
+    const handedOffConversations = new Set<string>();
+    const replyLatencies: number[] = [];
+    let creditsUsed = 0;
+
+    for (const run of runs) {
+      const outcome = run.outcome ?? AiAgentRunOutcome.FAILED;
+      outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
+      creditsUsed += run.creditsUsed;
+      if (outcome !== AiAgentRunOutcome.SKIPPED) {
+        aiConversations.add(run.conversationId);
+      }
+      if (outcome === AiAgentRunOutcome.HANDED_OFF) {
+        handedOffConversations.add(run.conversationId);
+      }
+      if (outcome === AiAgentRunOutcome.REPLIED && typeof run.latencyMs === "number") {
+        replyLatencies.push(run.latencyMs);
+      }
+    }
+
+    const handoffReasons: Record<string, number> = {};
+    let handoffsWithSummary = 0;
+    for (const log of handoffLogs) {
+      const metadata =
+        log.metadata && typeof log.metadata === "object" && !Array.isArray(log.metadata)
+          ? (log.metadata as Record<string, unknown>)
+          : {};
+      const reason = typeof metadata.reason === "string" ? metadata.reason : "unknown";
+      handoffReasons[reason] = (handoffReasons[reason] ?? 0) + 1;
+      if (typeof metadata.summary === "string" && metadata.summary.trim()) {
+        handoffsWithSummary += 1;
+      }
+    }
+
+    const handledByAiOnly = [...aiConversations].filter(
+      (conversationId) => !handedOffConversations.has(conversationId)
+    ).length;
+    replyLatencies.sort((a, b) => a - b);
+
+    return {
+      period: { from: fromDate.toISOString(), to: toDate.toISOString() },
+      runs: { total: runs.length, byOutcome: outcomes },
+      conversations: {
+        withAi: aiConversations.size,
+        handledByAiOnly,
+        handedOff: handedOffConversations.size,
+        resolutionRate:
+          aiConversations.size > 0 ? Number((handledByAiOnly / aiConversations.size).toFixed(4)) : 0
+      },
+      handoffs: {
+        total: handoffLogs.length,
+        byReason: handoffReasons,
+        withSummaryRate:
+          handoffLogs.length > 0 ? Number((handoffsWithSummary / handoffLogs.length).toFixed(4)) : 0
+      },
+      latencyMs: {
+        p50: percentile(replyLatencies, 0.5),
+        p95: percentile(replyLatencies, 0.95)
+      },
+      creditsUsed
+    };
+  }
+
   async getAiSummary(tenantId: string, from?: string, to?: string) {
     const { fromDate, toDate } = this.parseDateRange(from, to);
 
@@ -325,4 +410,12 @@ export class ReportingService {
   async getAiQaSummary(tenantId: string, from?: string, to?: string) {
     return this.aiQaService.getTenantQaSummary(tenantId, from, to);
   }
+}
+
+function percentile(sorted: number[], p: number): number | null {
+  if (sorted.length === 0) {
+    return null;
+  }
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1));
+  return sorted[index];
 }

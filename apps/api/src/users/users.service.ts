@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { AuditAction, MemberAvailability } from "@prisma/client";
+import { JwtTenantPayload } from "../auth/types/auth.types";
 import { PrismaService } from "../prisma/prisma.service";
 import { UpdateProfileDto } from "./dto/update-profile.dto";
 import { SafeUserProfile } from "./types/user.types";
@@ -26,6 +28,12 @@ const safeUserSelect = {
     }
   }
 } as const;
+
+export type MemberAvailabilityResult = {
+  memberId: string;
+  availability: MemberAvailability;
+  availabilityChangedAt: Date | null;
+};
 
 @Injectable()
 export class UsersService {
@@ -64,5 +72,54 @@ export class UsersService {
       data: dto
     });
     return this.getMe(userId, tenantId);
+  }
+
+  async updateAvailability(
+    ctx: Pick<JwtTenantPayload, "sub" | "tenantId" | "workspaceId">,
+    availability: MemberAvailability
+  ): Promise<MemberAvailabilityResult> {
+    const member = await this.prisma.workspaceMember.findFirst({
+      where: {
+        userId: ctx.sub,
+        tenantId: ctx.tenantId,
+        workspaceId: ctx.workspaceId,
+        isActive: true
+      },
+      select: { id: true, availability: true, availabilityChangedAt: true }
+    });
+    if (!member) {
+      throw new NotFoundException("Workspace membership not found");
+    }
+
+    if (member.availability === availability) {
+      return {
+        memberId: member.id,
+        availability,
+        availabilityChangedAt: member.availabilityChangedAt
+      };
+    }
+
+    const updated = await this.prisma.workspaceMember.update({
+      where: { id: member.id },
+      data: { availability, availabilityChangedAt: new Date() },
+      select: { id: true, availability: true, availabilityChangedAt: true }
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        tenantId: ctx.tenantId,
+        userId: ctx.sub,
+        action: AuditAction.MEMBER_AVAILABILITY_CHANGED,
+        targetType: "WorkspaceMember",
+        targetId: member.id,
+        metadata: { previous: member.availability, availability }
+      }
+    });
+
+    return {
+      memberId: updated.id,
+      availability: updated.availability,
+      availabilityChangedAt: updated.availabilityChangedAt
+    };
   }
 }

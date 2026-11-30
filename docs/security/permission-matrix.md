@@ -194,6 +194,31 @@ Only the platform Super Owner can suspend or resume a connection, from `/super-a
 
 ---
 
+## Full AI Agent (Stage 11)
+
+| Action                                   | OWNER | ADMIN | AGENT | QC  | VIEWER | Route | Audit |
+|------------------------------------------|-------|-------|-------|-----|--------|-------|-------|
+| Take over a conversation from the AI     | ✅    | ✅    | ✅    | ❌  | ❌     | `POST /inbox/conversations/:id/takeover` | `CONVERSATION_TAKEN_OVER` |
+| Hand a conversation back to the AI       | ✅    | ✅    | ✅    | ❌  | ❌     | `POST /inbox/conversations/:id/handback` | `AI_HANDBACK_TO_AI` |
+| Filter inbox by handler / handoff view   | ✅    | ✅    | ✅    | 👁  | ❌     | `GET /inbox/conversations?handler=&view=handoff` | — |
+| View AI agent settings                   | ✅    | ✅    | ❌    | ❌  | ❌     | `GET /ai/agent/settings` | — |
+| Edit AI agent settings                   | ✅    | ✅    | ❌    | ❌  | ❌     | `PATCH /ai/agent/settings` | `AI_AGENT_SETTINGS_UPDATED` |
+| View AI agent runs                       | ✅    | ✅    | ❌    | 👁  | ❌     | `GET /ai/agent/runs` | — |
+| Test the AI agent (sandbox, no LINE send)| ✅    | ✅    | ❌    | ❌  | ❌     | `POST /ai/agent/test` | — (uses 1 AI credit) |
+| Set own availability (ONLINE/AWAY/OFFLINE)| ✅   | ✅    | ✅    | ❌  | ❌     | `PATCH /users/me/availability` | `MEMBER_AVAILABILITY_CHANGED` |
+| List / search customers                  | ✅    | ✅    | ✅    | 👁  | ❌     | `GET /customers` | — |
+| Edit customer (incl. attributes, notes)  | ✅    | ✅    | ✅    | ❌  | ❌     | `PATCH /customers/:id` | `CUSTOMER_UPDATED` |
+| View AI agent report                     | ✅    | ✅    | ❌    | 👁  | 👁     | `GET /reporting/ai-agent` | — |
+
+Notes:
+
+- A person replying through `POST /line/conversations/:id/reply` while the AI holds the chat (or while it is unassigned) also takes it over (`CONVERSATION_TAKEN_OVER`, `trigger: "human_reply"`).
+- The AI agent acts with `userId = null` and `metadata.actor = "ai"` in every audit entry it writes (`AI_HANDOFF_TO_HUMAN`, `AI_TOOL_EXECUTED`, `AI_TOOL_FAILED`, `CONVERSATION_TAG_ADDED`, `CUSTOMER_UPDATED`, `CONVERSATION_STATUS_CHANGED`, `CONVERSATION_ASSIGNED`).
+- AI tools only receive `tenantId` / `conversationId` from the job context. Tool arguments are validated with class-validator DTOs that accept no ids; any extra property fails validation and the agent hands off (`tool_failure`).
+- The AI never overwrites a customer field a person changed in the last 24 hours (read from `CUSTOMER_UPDATED` audit entries with a `userId`).
+
+---
+
 ## Implementation Notes
 
 ```typescript

@@ -389,6 +389,31 @@ describe("InboxService", () => {
     );
   });
 
+  it("filters by handler and by the handoff view (Stage 11)", async () => {
+    const prisma = createPrisma();
+    prisma.conversation.findMany.mockResolvedValue([]);
+    const service = createService(prisma);
+
+    await service.listConversations("tenant-1", { handler: "AI" });
+    expect(prisma.conversation.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ tenantId: "tenant-1", handler: "AI" })
+      })
+    );
+
+    await service.listConversations("tenant-1", { view: "handoff" });
+    expect(prisma.conversation.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          tenantId: "tenant-1",
+          handler: "HUMAN",
+          handoffReason: { not: null },
+          status: { not: "RESOLVED" }
+        })
+      })
+    );
+  });
+
   it("counts open escalated conversations for tenant", async () => {
     const prisma = createPrisma();
     prisma.conversation.count.mockResolvedValue(3);

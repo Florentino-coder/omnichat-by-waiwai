@@ -10,6 +10,9 @@ type MockPrisma = {
   conversation: {
     findMany: jest.Mock<Promise<unknown>, [unknown]>;
   };
+  auditLog: {
+    create: jest.Mock<Promise<unknown>, [unknown]>;
+  };
 };
 
 const createPrisma = (): MockPrisma => ({
@@ -19,6 +22,9 @@ const createPrisma = (): MockPrisma => ({
   },
   conversation: {
     findMany: jest.fn()
+  },
+  auditLog: {
+    create: jest.fn().mockResolvedValue({ id: "audit-1" })
   }
 });
 
@@ -79,6 +85,8 @@ describe("CustomersService", () => {
         avatar_url: "https://avatar.url",
         phone: "123456",
         email: "john@example.com",
+        attributes: {},
+        customer_notes: null,
         tags: ["VIP"],
         notes: [
           { text: "New note", created_at: now },
@@ -143,7 +151,7 @@ describe("CustomersService", () => {
       });
 
       const service = createService(prisma);
-      const result = await service.update("tenant-1", "cust-1", {
+      const result = await service.update("tenant-1", "user-1", "cust-1", {
         displayName: "John Edited",
         phone: "456",
         email: "john_new@example.com"
@@ -154,7 +162,19 @@ describe("CustomersService", () => {
         display_name: "John Edited",
         avatar_url: undefined,
         phone: "456",
-        email: "john_new@example.com"
+        email: "john_new@example.com",
+        attributes: {},
+        notes: null
+      });
+
+      expect(prisma.auditLog.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          tenantId: "tenant-1",
+          userId: "user-1",
+          action: "CUSTOMER_UPDATED",
+          targetId: "cust-1",
+          metadata: { fields: ["displayName", "phone", "email"] }
+        })
       });
 
       expect(prisma.customer.update).toHaveBeenCalledWith({
@@ -172,7 +192,7 @@ describe("CustomersService", () => {
       prisma.customer.findFirst.mockResolvedValue(null);
 
       const service = createService(prisma);
-      await expect(service.update("tenant-1", "cust-1", { displayName: "Edit" })).rejects.toThrow(
+      await expect(service.update("tenant-1", "user-1", "cust-1", { displayName: "Edit" })).rejects.toThrow(
         NotFoundException
       );
     });

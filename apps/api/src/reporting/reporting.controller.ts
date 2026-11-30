@@ -65,6 +65,16 @@ export class ReportingController {
     };
   }
 
+  @Get("ai-agent")
+  @Roles(Role.OWNER, Role.ADMIN, Role.QC, Role.VIEWER)
+  async getAiAgentReport(
+    @TenantCtx() ctx: JwtTenantPayload,
+    @Query() query: GetReportingQueryDto
+  ) {
+    const data = await this.reportingService.getAiAgentReport(ctx.tenantId, query.from, query.to);
+    return { success: true, data };
+  }
+
   @Get("ai-qa-summary")
   @Roles(Role.OWNER, Role.ADMIN, Role.QC, Role.VIEWER)
   async getAiQaSummary(
