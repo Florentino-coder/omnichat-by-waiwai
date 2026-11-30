@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { Check, Flag, MessageSquareQuote, UserCircle, X } from "lucide-react";
 import { STATUS_CONFIG, type ConvStatus } from "../status-config";
 
@@ -9,6 +10,10 @@ interface ChatHeaderProps {
   customerInitial: string;
   aiAutoReplyBadge?: string;
   escalationBadge?: string;
+  /** Stage 11: who answers the chat (HandlerBadge). */
+  handlerBadge?: ReactNode;
+  /** Stage 11: take over / hand back button. */
+  handlerAction?: ReactNode;
   status: Extract<ConvStatus, "OPEN" | "PENDING" | "RESOLVED">;
   channelLabel: string;
   priority: Priority;
@@ -32,6 +37,8 @@ export function ChatHeader({
   customerInitial,
   aiAutoReplyBadge,
   escalationBadge,
+  handlerBadge,
+  handlerAction,
   status,
   channelLabel,
   priority,
@@ -62,6 +69,7 @@ export function ChatHeader({
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
             <h2 id="thread-heading" className="truncate text-base md:text-xl font-semibold">{customerName}</h2>
+            {handlerBadge}
             <span
               className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F0F0F5] px-2 py-0.5 md:px-3 md:py-1 text-[11px] md:text-sm font-semibold text-muted-foreground"
             >
@@ -86,6 +94,7 @@ export function ChatHeader({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+        {handlerAction}
         <button
           type="button"
           aria-label="Priority"

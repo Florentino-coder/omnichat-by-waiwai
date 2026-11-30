@@ -1,4 +1,4 @@
-import { type CSSProperties } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import { STATUS_CONFIG, type ConvStatus } from "../status-config";
 
 export interface ConversationCardProps {
@@ -14,6 +14,8 @@ export interface ConversationCardProps {
   unreadCount?: number;
   aiAutoReplyBadge?: string;
   escalationBadge?: string;
+  /** Stage 11: who answers the chat (HandlerBadge). */
+  handlerBadge?: ReactNode;
   needsAdminHighlight?: boolean;
   isActive?: boolean;
   onSelect?: (id: string) => void;
@@ -32,6 +34,7 @@ export function ConversationCard({
   unreadCount,
   aiAutoReplyBadge,
   escalationBadge,
+  handlerBadge,
   needsAdminHighlight = false,
   isActive = false,
   onSelect
@@ -95,6 +98,7 @@ export function ConversationCard({
             >
               {channelTag}
             </span>
+            {handlerBadge}
             {aiAutoReplyBadge ? (
               <span className="inline-flex rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">
                 {aiAutoReplyBadge}

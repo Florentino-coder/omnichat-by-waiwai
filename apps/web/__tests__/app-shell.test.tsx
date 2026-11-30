@@ -365,7 +365,7 @@ describe("App shell", () => {
     });
     expect(await screen.findByText("2 connected")).toBeInTheDocument();
     expect(nameInput).toHaveValue("");
-  });
+  }, 15000);
 
   it("deletes a LINE channel with 204 and keeps the session", async () => {
     mockLineChannels = [

@@ -419,6 +419,17 @@ form ใช้ React Hook Form + Zod
 - RTL: handler badge, handoff card, ปุ่ม takeover/handback, form validation ของหน้า AI Agent
 - Playwright: แชทที่ AI ส่งต่อขึ้นในคิวของ agent → agent รับ → ตอบ → คืนให้ AI
 
+### ที่ทำจริง (2026-11-30)
+
+- ทำแล้ว: ป้าย handler ทุกแถวและหัวแชท, filter "รอคนตอบ" กับ "AI ดูแล", ปุ่ม "รับช่วงต่อ" / "คืนให้ AI", การ์ด handoff, แถบแจ้ง "AI กำลังตอบ" เหนือ composer, หน้า AI Agent พร้อม sandbox, เมนูสถานะ Online/Away/Offline พร้อม auto-away 10 นาที
+- ต่างจากแผน:
+  - filter "ส่งต่อให้ฉัน" ยังไม่ได้ทำ เพราะ frontend ไม่รู้ `memberId` ของตัวเอง ใช้ "รอคนตอบ" (ทุกแชทที่ AI ส่งต่อและยังไม่ปิด) แทน
+  - composer ไม่มี dialog ยืนยัน แสดงแถบแจ้งแทน เพราะ API รับช่วงต่อให้อัตโนมัติเมื่อคนตอบ
+  - confidence แสดงที่ป้ายหัวแชทจาก `AiAgentRun` ล่าสุด (เฉพาะ OWNER/ADMIN/QC) ยังไม่แสดงรายข้อความ และยังไม่มีปุ่ม "ดูเหตุผล"
+  - หน้า AI Agent อยู่ใน `/app/settings?tab=ai` ยังไม่ได้แยกเป็น `/app/ai`
+  - ไม่มี API อ่านสถานะ availability เลยจำค่าที่เลือกไว้ใน `localStorage` (server เริ่มที่ OFFLINE)
+- Playwright ยังไม่ได้เขียน ต้องมี B1 กับ DB จริงก่อน
+
 ---
 
 ## 7. Phase D — Home + Contacts

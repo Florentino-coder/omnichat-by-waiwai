@@ -5,6 +5,7 @@ import { apiFetch } from "../lib/api-client";
 import type { Locale } from "../lib/i18n";
 import { isOwnerOrAdmin } from "../lib/settings-rbac";
 import { UserMenu } from "./user-menu";
+import { AvailabilityMenu } from "./availability-menu";
 
 type TenantSummary = { id: string; name: string };
 type AiUsageSummary = { used: number; limit: number; planId: string };
@@ -21,6 +22,7 @@ export function Topbar({ role, locale, onToggleLocale }: Readonly<TopbarProps>) 
   const [tenantName, setTenantName] = useState<string | null>(null);
   const [usage, setUsage] = useState<AiUsageSummary | null>(null);
   const canSeeUsage = isOwnerOrAdmin(role);
+  const receivesHandoffs = role === "OWNER" || role === "ADMIN" || role === "AGENT";
 
   useEffect(() => {
     let active = true;
@@ -72,6 +74,7 @@ export function Topbar({ role, locale, onToggleLocale }: Readonly<TopbarProps>) 
         )}
       </div>
       <div className="flex items-center gap-3">
+        {receivesHandoffs ? <AvailabilityMenu locale={locale} /> : null}
         <button
           type="button"
           onClick={onToggleLocale}
