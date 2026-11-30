@@ -7,7 +7,7 @@ All routes are under `/api/v1`, use `JwtAuthGuard, TenantGuard, RolesGuard`, tak
 ```
 LINE webhook (line-webhooks queue)
   -> save Message (unchanged)
-  -> AiAgentQueueService.enqueue({ tenantId, conversationId, inboundMessageId })   // text messages only, no LLM wait
+  -> AiAgentQueueService.enqueue({ tenantId, conversationId, inboundMessageId })   // text and media messages (see Media), no LLM wait
        queue "ai-agent", jobId = conversationId, delay = TenantSettings.aiDebounceSeconds
        a message while the job waits pushes the delay back (one run per burst)
   -> AiAgentWorker -> AiAgentOrchestratorService.run()
@@ -44,9 +44,27 @@ Tool calling is implemented for Gemini and OpenAI (`LLMClient.generateWithTools`
 
 ## Handoff, takeover, handback
 
-- **Handoff** (`AiHandoffService.handoff`): `handler = HUMAN`, `handoffReason`, `handoffSummary` (the tool's summary, or a generated one), priority `HIGH`, tag `ai-escalated`, auto-assign to the least busy `ONLINE` OWNER/ADMIN/AGENT of the conversation's workspace (open + in-progress chats), `TenantSettings.aiHandoffMessage` sent to the customer, SSE `conversation.updated` with `change: "handoff"`. Reasons: `keyword`, `low_confidence`, `policy`, `customer_request`, `tool_failure`, `max_turns`, `plan_limit`, `knowledge_only`, `ai_error` (`media` is reserved for Phase B2).
+- **Handoff** (`AiHandoffService.handoff`): `handler = HUMAN`, `handoffReason`, `handoffSummary` (the tool's summary, or a generated one), priority `HIGH`, tag `ai-escalated`, auto-assign to the least busy `ONLINE` OWNER/ADMIN/AGENT of the conversation's workspace (open + in-progress chats), `TenantSettings.aiHandoffMessage` sent to the customer, SSE `conversation.updated` with `change: "handoff"`. Reasons: `keyword`, `low_confidence`, `policy`, `customer_request`, `tool_failure`, `max_turns`, `plan_limit`, `knowledge_only`, `ai_error`, `media` (voice, video, files, or an image AI could not read; see Media).
 - **Takeover**: the endpoint below, or a person replying through LINE. Sets `handler = HUMAN` and assigns the actor if unassigned.
 - **Handback**: the endpoint below, or every 5 minutes for unassigned handoffs older than `aiHandBackAfterMinutes` (0 turns it off; `plan_limit` handoffs are never handed back automatically). Sets `handler = AI`, `aiTurnCount = 0`, clears the reason, summary and assignee.
+
+## Media (Phase B2)
+
+Text, image, sticker, audio, video and file messages are enqueued (other types, such as location, are not). The orchestrator looks at every customer message since the last outbound one:
+
+| Customer sent | What happens | Credits |
+|---|---|---|
+| Sticker only | Skipped (`sticker_only`), no reply | 0 |
+| Text + sticker | Normal reply; the prompt notes the sticker | 1 |
+| Audio, video or file | Handoff `media` before the LLM, with a summary naming the media and quoting the last text | 0 |
+| Image the slip pipeline already scored ≥ 60 | Not read again | 0 for the image |
+| Other image | Downloaded from LINE (≤ 10 MB, `image/*` only) and read by Gemini vision: a slip, or a 1-2 sentence Thai description that goes into the prompt (`mediaNotes`). At most the 2 newest images per burst | +1 per image read |
+| Only slips, no text | Skipped (`slip_handled`); the slip pipeline acknowledges and verifies | — |
+| Slip + text | Normal reply; the prompt says the slip is being checked and forbids confirming payment | — |
+| Image cannot be downloaded or read | Handoff `media` with a summary | 0 |
+| No credit left for the image | Handoff `plan_limit`, `PLAN_LIMIT_EXCEEDED` with `triggeredBy: "ai_agent_vision"` | 0 |
+
+Vision always uses Gemini (`GeminiClient.analyzeImage`, the same client as slip OCR), whatever the tenant's reply provider is. No new dependency.
 
 ## Routes
 

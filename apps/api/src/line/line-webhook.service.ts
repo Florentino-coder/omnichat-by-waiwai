@@ -46,6 +46,15 @@ type LineProfile = {
   language?: string;
 };
 
+/** Stage 11 B2: non-text messages the AI agent looks at (images read, stickers noted, the rest handed off). */
+const AI_AGENT_MEDIA_TYPES: MessageType[] = [
+  MessageType.IMAGE,
+  MessageType.STICKER,
+  MessageType.AUDIO,
+  MessageType.VIDEO,
+  MessageType.FILE
+];
+
 const UNKNOWN_CHANNEL_CACHE_TTL_MS = 60_000;
 const UNKNOWN_CHANNEL_CACHE_MAX_ENTRIES = 10_000;
 
@@ -364,11 +373,10 @@ export class LineWebhookService {
         }
       }
 
-      if (
-        this.aiAgentQueueService &&
-        messageType === MessageType.TEXT &&
-        lineMessage.text?.trim()
-      ) {
+      const aiReadableMessage =
+        (messageType === MessageType.TEXT && Boolean(lineMessage.text?.trim())) ||
+        AI_AGENT_MEDIA_TYPES.includes(messageType);
+      if (this.aiAgentQueueService && aiReadableMessage) {
         // Stage 11: the AI agent runs in its own queue (debounced, locked and
         // idempotent per message) so a slow LLM never holds up the webhook job.
         await this.aiAgentQueueService

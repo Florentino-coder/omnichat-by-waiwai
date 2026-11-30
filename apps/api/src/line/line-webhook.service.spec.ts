@@ -590,7 +590,7 @@ describe("LineWebhookService", () => {
     expect(prisma.lineChannel.update).toHaveBeenCalled();
   });
 
-  it("does not enqueue the AI agent for non-text messages", async () => {
+  it("enqueues the AI agent for stickers but not for unknown message types", async () => {
     const prisma = createPrisma();
     prisma.lineChannel.findUnique.mockResolvedValue(activeLineChannel());
     prisma.conversation.upsert.mockResolvedValue({ id: "conversation-1" });
@@ -622,11 +622,23 @@ describe("LineWebhookService", () => {
           source: { type: "user", userId: "U123" },
           message: { id: "sticker-1", type: "sticker", packageId: "1", stickerId: "2" },
           timestamp: 1700000000000
+        },
+        {
+          type: "message",
+          source: { type: "user", userId: "U123" },
+          message: { id: "location-1", type: "location" },
+          timestamp: 1700000000001
         }
       ]
     });
 
-    expect(aiAgentQueueService.enqueue).not.toHaveBeenCalled();
+    // Stage 11 B2: stickers reach the AI agent (it decides to stay quiet); a location does not.
+    expect(aiAgentQueueService.enqueue).toHaveBeenCalledTimes(1);
+    expect(aiAgentQueueService.enqueue).toHaveBeenCalledWith({
+      tenantId: expect.any(String),
+      conversationId: "conversation-1",
+      inboundMessageId: "message-1"
+    });
   });
 
   it("stores inbound LINE image messages without downloading media to storage", async () => {

@@ -37,6 +37,8 @@ export type AiReplyGenerateInput = {
   agentProfile?: { name: string; persona?: string | null };
   includeCustomerAttributes?: boolean;
   toolLoop?: AiToolLoopOptions;
+  /** Stage 11 B2: what the customer sent that is not text (image descriptions, stickers, slips). */
+  mediaNotes?: string[];
 };
 
 export type AiReplyGenerateSuccess = {

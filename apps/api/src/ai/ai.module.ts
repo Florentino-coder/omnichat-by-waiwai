@@ -29,6 +29,7 @@ import {
 } from "./agent/ai-agent-queue.service";
 import { AiAgentWorker } from "./agent/ai-agent.worker";
 import { AiAgentOrchestratorService } from "./agent/ai-agent-orchestrator.service";
+import { AiMediaService } from "./agent/ai-media.service";
 import { AiHandoffService } from "./agent/ai-handoff.service";
 import { AiAgentToolsService } from "./agent/ai-agent-tools.service";
 import { AiAgentSettingsService } from "./agent/ai-agent-settings.service";
@@ -79,6 +80,7 @@ import { ConversationHandlerController } from "./agent/conversation-handler.cont
     AiHandoffService,
     AiAgentToolsService,
     AiAgentOrchestratorService,
+    AiMediaService,
     AiAgentWorker,
     AiAgentSettingsService,
     AiHandbackScheduler
